@@ -57,6 +57,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// CERT WATCH INCLUDES [
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+// CERT WATCH INCLUDES ]
+
 #if HAVE_FUNC
 #elif HAVE_FUNCTION
 #define __func__ __FUNCTION__
@@ -128,6 +134,21 @@ struct tls_s {
 
   /* Host names */
   su_strlst_t *subjects;
+
+#if SU_HAVE_PTHREADS
+// TLS CERT WATCH STATE [
+  /* Certificate watcher (master only) */
+  pthread_t cert_watch_thread;
+  pthread_mutex_t cert_watch_mutex;
+  unsigned int cert_watch_enabled:1,
+               cert_watch_stop:1;
+  char *watch_cert;
+  char *watch_key;
+  char *watch_CAfile;
+  char *watch_CApath;
+  char *watch_passphrase;
+// TLS CERT WATCH STATE ]
+#endif
 };
 
 enum { tls_buffer_size = 16384 };
@@ -186,11 +207,197 @@ tls_t *tls_create(int type)
 {
   tls_t *tls = su_home_new(sizeof(*tls));
 
-  if (tls)
+// TLS CERT WATCH INIT [
+  if (tls) {
     tls->type = type == tls_master ? tls_master : tls_slave;
+#if SU_HAVE_PTHREADS
+    pthread_mutex_init(&tls->cert_watch_mutex, NULL);
+#endif
+  }
+// TLS CERT WATCH INIT ]
 
   return tls;
 }
+
+// TLS CERT WATCHER [
+
+/* Certificate watcher support (master only) */
+static int tls_watch_stat(char const *path, struct stat *st)
+{
+  if (!path || !path[0])
+    return -1;
+  return stat(path, st);
+}
+
+// tls_reload_credentials_locked [
+
+static int tls_reload_credentials_locked(tls_t *tls)
+{
+  int ok = 0;
+
+  if (!tls || !tls->ctx)
+    return -1;
+
+  if (tls->watch_passphrase != NULL) {
+    tls_issues_t ti_local[1];
+    memset(ti_local, 0, sizeof(ti_local));
+    ti_local->passphrase = tls->watch_passphrase;
+    SSL_CTX_set_default_passwd_cb(tls->ctx, passwd_cb);
+    SSL_CTX_set_default_passwd_cb_userdata(tls->ctx, (void *)ti_local);
+  }
+
+  if (tls->watch_cert != NULL) {
+    if (!SSL_CTX_use_certificate_file(tls->ctx, tls->watch_cert, SSL_FILETYPE_PEM)) {
+      tls_log_errors(3, "tls_reload_credentials(cert)", 0);
+      ok = -1;
+    }
+  }
+
+  if (tls->watch_key != NULL) {
+    if (!SSL_CTX_use_PrivateKey_file(tls->ctx, tls->watch_key, SSL_FILETYPE_PEM)) {
+      tls_log_errors(3, "tls_reload_credentials(key)", 0);
+      ok = -1;
+    }
+  }
+
+  if (tls->watch_key != NULL && !SSL_CTX_check_private_key(tls->ctx)) {
+    SU_DEBUG_1(("%s: private key does not match certificate\n", "tls_reload_credentials"));
+    ok = -1;
+  }
+
+  if (tls->watch_CAfile != NULL || tls->watch_CApath != NULL) {
+    if (!SSL_CTX_load_verify_locations(tls->ctx, tls->watch_CAfile, tls->watch_CApath)) {
+      tls_log_errors(3, "tls_reload_credentials(CA)", 0);
+      ok = -1;
+    } else if (tls->watch_CAfile != NULL) {
+      SSL_CTX_set_client_CA_list(tls->ctx, SSL_load_client_CA_file(tls->watch_CAfile));
+    }
+  }
+
+  return ok;
+}
+
+// tls_reload_credentials_locked ]
+// tls_cert_watch_thread_main [
+
+#if SU_HAVE_PTHREADS
+static void *tls_cert_watch_thread_main(void *arg)
+{
+  tls_t *tls = (tls_t *)arg;
+  struct stat cert0, key0, ca0;
+  int have_cert0 = 0, have_key0 = 0, have_ca0 = 0;
+
+  memset(&cert0, 0, sizeof(cert0));
+  memset(&key0, 0, sizeof(key0));
+  memset(&ca0, 0, sizeof(ca0));
+
+  if (tls_watch_stat(tls->watch_cert, &cert0) == 0) have_cert0 = 1;
+  if (tls_watch_stat(tls->watch_key, &key0) == 0) have_key0 = 1;
+  if (tls_watch_stat(tls->watch_CAfile, &ca0) == 0) have_ca0 = 1;
+
+  printf("tls_cert_watch_thread_main\n");
+  printf("WATCH CERT %s\n", tls->watch_cert);
+  printf("WATCH KEY %s\n", tls->watch_key);
+  printf("WATCH CAfile %s\n", tls->watch_CAfile);
+
+  while (!tls->cert_watch_stop) {
+    int changed = 0;
+    struct stat cert1, key1, ca1;
+
+    usleep(5 * 1000 * 1000);
+    if (tls->cert_watch_stop)
+      break;
+
+    if (have_cert0 && tls_watch_stat(tls->watch_cert, &cert1) == 0) {
+      if (cert1.st_mtime != cert0.st_mtime || cert1.st_size != cert0.st_size) {
+        cert0 = cert1;
+        changed = 1;
+      }
+    }
+    if (have_key0 && tls_watch_stat(tls->watch_key, &key1) == 0) {
+      if (key1.st_mtime != key0.st_mtime || key1.st_size != key0.st_size) {
+        key0 = key1;
+        changed = 1;
+      }
+    }
+    if (have_ca0 && tls_watch_stat(tls->watch_CAfile, &ca1) == 0) {
+      if (ca1.st_mtime != ca0.st_mtime || ca1.st_size != ca0.st_size) {
+        ca0 = ca1;
+        changed = 1;
+      }
+    }
+
+    if (!changed)
+      continue;
+
+    pthread_mutex_lock(&tls->cert_watch_mutex);
+    if (!tls->cert_watch_stop) {
+      if (tls_reload_credentials_locked(tls) == 0) {
+        SU_DEBUG_3(("%s: reloaded TLS credentials\n", "tls_cert_watch"));
+      } else {
+        SU_DEBUG_1(("%s: failed to reload TLS credentials\n", "tls_cert_watch"));
+      }
+    }
+    pthread_mutex_unlock(&tls->cert_watch_mutex);
+  }
+
+  return NULL;
+}
+#endif
+
+// tls_cert_watch_thread_main ]
+// tls_start_cert_watcher [
+
+static void tls_start_cert_watcher(tls_t *tls, tls_issues_t const *ti)
+{
+#if SU_HAVE_PTHREADS
+  if (!tls || tls->type != tls_master || !ti)
+    return;
+
+  if (tls->cert_watch_enabled)
+    return;
+
+  /* Copy paths so watcher does not depend on caller lifetime */
+  tls->watch_cert = ti->cert ? su_strdup(tls->home, ti->cert) : NULL;
+  tls->watch_key = ti->key ? su_strdup(tls->home, ti->key) : NULL;
+  tls->watch_CAfile = ti->CAfile ? su_strdup(tls->home, ti->CAfile) : NULL;
+  tls->watch_CApath = ti->CApath ? su_strdup(tls->home, ti->CApath) : NULL;
+  tls->watch_passphrase = ti->passphrase ? su_strdup(tls->home, ti->passphrase) : NULL;
+
+  /* Require at least one file to watch */
+  if (!tls->watch_cert && !tls->watch_key && !tls->watch_CAfile)
+    return;
+
+  tls->cert_watch_stop = 0;
+  if (pthread_create(&tls->cert_watch_thread, NULL, tls_cert_watch_thread_main, tls) == 0) {
+    tls->cert_watch_enabled = 1;
+  }
+#else
+  (void)tls; (void)ti;
+#endif
+}
+
+// tls_start_cert_watcher ]
+// tls_stop_cert_watcher [
+
+static void tls_stop_cert_watcher(tls_t *tls)
+{
+#if SU_HAVE_PTHREADS
+  if (!tls)
+    return;
+
+  if (tls->cert_watch_enabled) {
+    tls->cert_watch_stop = 1;
+    pthread_join(tls->cert_watch_thread, NULL);
+    tls->cert_watch_enabled = 0;
+  }
+#else
+  (void)tls;
+#endif
+}
+
+// tls_stop_cert_watcher ]
+// TLS CERT WATCHER ]
 
 
 static
@@ -208,6 +415,7 @@ void tls_set_default(tls_issues_t *i)
   /* TLS_RSA_WITH_3DES_EDE_CBC_SHA; */
 }
 
+// tls_verify_cb !!! [
 
 static
 int tls_verify_cb(int ok, X509_STORE_CTX *store)
@@ -262,6 +470,8 @@ int tls_verify_cb(int ok, X509_STORE_CTX *store)
   return ok;
 }
 
+// tls_verify_cb !!! ]
+
 void tls_init(void) {
   ONCE_INIT(tls_init_once);
 }
@@ -293,6 +503,8 @@ int tls_init_ecdh_curve(tls_t *tls)
 }
 #endif
 
+// tls_init_context !!! [
+
 static
 int tls_init_context(tls_t *tls, tls_issues_t const *ti)
 {
@@ -300,6 +512,8 @@ int tls_init_context(tls_t *tls, tls_issues_t const *ti)
   static int random_loaded;
 
   ONCE_INIT(tls_init_once);
+
+  printf("tls_init_context !!!\n");
 
   if (!random_loaded) {
     random_loaded = 1;
@@ -408,6 +622,8 @@ int tls_init_context(tls_t *tls, tls_issues_t const *ti)
 #endif
   }
 
+  // CAfile [
+
   if (!SSL_CTX_load_verify_locations(tls->ctx,
                                      ti->CAfile,
                                      ti->CApath)) {
@@ -418,6 +634,8 @@ int tls_init_context(tls_t *tls, tls_issues_t const *ti)
     errno = EIO;
     return -1;
   }
+
+  // CAfile ]
 
   /* corresponds to (enum tport_tls_verify_policy) */
   tls->verify_incoming = (ti->policy & 0x1) ? 1 : 0;
@@ -457,14 +675,28 @@ int tls_init_context(tls_t *tls, tls_issues_t const *ti)
     return -1;
   }
 
+// TLS CERT WATCH HOOK [
+  /* Start cert watcher after successful initial load */
+  tls_start_cert_watcher(tls, ti);
+// TLS CERT WATCH HOOK ]
+
   return 0;
 }
+
+// tls_init_context !!! ]
 
 void tport_tls_free(tls_t *tls)
 {
   int ret;
   if (!tls)
     return;
+
+#if SU_HAVE_PTHREADS
+// TLS CERT WATCH DEINIT [
+  /* Stop watcher before freeing SSL_CTX / home */
+  tls_stop_cert_watcher(tls);
+// TLS CERT WATCH DEINIT ]
+#endif
 
   if (tls->con != NULL) {
     do {
@@ -483,6 +715,10 @@ void tport_tls_free(tls_t *tls)
   if (tls->ctx != NULL && tls->type != tls_slave) {
     SSL_CTX_free(tls->ctx);
   }
+
+#if SU_HAVE_PTHREADS
+  pthread_mutex_destroy(&tls->cert_watch_mutex);
+#endif
 
   su_home_unref(tls->home);
 }
@@ -808,6 +1044,8 @@ int tls_error(tls_t *tls, int ret, char const *who,
   return -1;
 }
 
+// tls_read - !!! [
+
 ssize_t tls_read(tls_t *tls)
 {
   ssize_t ret;
@@ -827,12 +1065,17 @@ ssize_t tls_read(tls_t *tls)
 
   tls->read_events = SU_WAIT_IN;
 
+  // SSL_read() [
   ret = SSL_read(tls->con, tls->read_buffer, tls_buffer_size);
   if (ret <= 0)
     return tls_error(tls, ret, "tls_read: SSL_read", NULL, 0);
+  // SSL_read() ]
 
   return (ssize_t)(tls->read_buffer_len = ret);
 }
+
+// tls_read - !!! ]
+// tls_read 1 [
 
 void *tls_read_buffer(tls_t *tls, size_t N)
 {
@@ -871,6 +1114,8 @@ int tls_want_read(tls_t *tls, int events)
 
   return 1;
 }
+
+// tls_read 1 ]
 
 ssize_t tls_write(tls_t *tls, void *buf, size_t size)
 {

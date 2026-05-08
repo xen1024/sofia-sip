@@ -95,6 +95,7 @@ static ssize_t tport_tls_send(tport_t const *self, msg_t *msg,
 static int tport_tls_accept(tport_primary_t *pri, int events);
 static tport_t *tport_tls_connect(tport_primary_t *pri, su_addrinfo_t *ai,
                                   tp_name_t const *tpn);
+// tport_tls_vtable [
 
 tport_vtable_t const tport_tls_vtable =
 {
@@ -121,6 +122,9 @@ tport_vtable_t const tport_tls_vtable =
   /* vtp_secondary_timer     */ NULL,
 };
 
+// tport_tls_vtable ]
+// tport_tls_client_vtable [
+
 tport_vtable_t const tport_tls_client_vtable =
 {
   /* vtp_name 		     */ "tls",
@@ -146,6 +150,9 @@ tport_vtable_t const tport_tls_client_vtable =
   /* vtp_secondary_timer     */ NULL,
 };
 
+// tport_tls_client_vtable ]
+// tport_tls_init [
+
 static int tport_tls_init_primary(tport_primary_t *pri,
 				  tp_name_t tpn[1],
 				  su_addrinfo_t *ai,
@@ -170,6 +177,8 @@ static int tport_tls_init_client(tport_primary_t *pri,
   return tport_tcp_init_client(pri, tpn, ai, tags, return_culprit);
 }
 
+// tport_tls_init_master [
+
 static int tport_tls_init_master(tport_primary_t *pri,
 				 tp_name_t tpn[1],
 				 su_addrinfo_t *ai,
@@ -192,10 +201,14 @@ static int tport_tls_init_master(tport_primary_t *pri,
   su_home_t autohome[SU_HOME_AUTO_SIZE(1024)];
   tls_issues_t ti = {0};
 
+  printf("tport_tls_init_master !!!\n");
+
   su_home_auto(autohome, sizeof autohome);
 
   if (getenv("TPORT_SSL"))
     tls_version = 0;
+
+    // get tags [
 
   tl_gets(tags,
 	  TPTAG_CERTIFICATE_REF(path),
@@ -210,12 +223,16 @@ static int tport_tls_init_master(tport_primary_t *pri,
 	  TPTAG_TLS_VERIFY_SUBJECTS_REF(tls_subjects),
 	  TAG_END());
 
+    // get tags ]
+
   if (!path) {
     homedir = getenv("HOME");
     if (!homedir)
       homedir = "";
     path = tbf = su_sprintf(autohome, "%s/.sip/auth", homedir);
   }
+
+  // CAfile [
 
   if (path) {
     ti.policy = tls_policy | (tls_verify ? TPTLS_VERIFY_ALL : 0);
@@ -246,6 +263,8 @@ static int tport_tls_init_master(tport_primary_t *pri,
     }
   }
 
+  // CAfile ]
+
   su_home_zap(autohome);
 
   if (!tlspri->tlspri_master) {
@@ -272,6 +291,8 @@ static int tport_tls_init_master(tport_primary_t *pri,
 
   return 0;
 }
+
+// tport_tls_init_master ]
 
 static void tport_tls_deinit_primary(tport_primary_t *pri)
 {
@@ -323,6 +344,8 @@ static void tport_tls_shutdown(tport_t *self, int how)
     tport_tls_deinit_secondary(self);
 }
 
+// tport_tls_init ]
+// tport events [
 
 static
 int tport_tls_set_events(tport_t const *self)
@@ -412,6 +435,9 @@ int tport_tls_events(tport_t *self, int events)
   return 0;
 }
 
+// tport events ]
+// tport_tls_recv [
+
 /** Receive data from TLS.
  *
  * @retval -1 error
@@ -476,6 +502,9 @@ int tport_tls_recv(tport_t *self)
 
   return tls_pending(tlstp->tlstp_context) ? 2 : 1;
 }
+
+// tport_tls_recv ]
+// tport_tls_send [
 
 static
 ssize_t tport_tls_send(tport_t const *self,
@@ -560,6 +589,9 @@ ssize_t tport_tls_send(tport_t const *self,
   return size;
 }
 
+// tport_tls_send ]
+// tport_tls_accept [
+
 static
 int tport_tls_accept(tport_primary_t *pri, int events)
 {
@@ -624,6 +656,9 @@ int tport_tls_accept(tport_primary_t *pri, int events)
 
   return 0;
 }
+
+// tport_tls_accept ]
+// tport_tls_connect [
 
 static
 tport_t *tport_tls_connect(tport_primary_t *pri,
@@ -700,3 +735,5 @@ sys_error:
   su_seterrno(err);
   return NULL;
 }
+
+// tport_tls_connect ]

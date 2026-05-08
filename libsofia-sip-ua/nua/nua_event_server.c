@@ -30,6 +30,8 @@
  * @date Created: Wed Mar  8 11:48:49 EET 2006 ppessi
  */
 
+// INCLUDES AND DEFINES [
+
 #include "config.h"
 
 #include <stddef.h>
@@ -50,8 +52,12 @@
 
 #include "nua_stack.h"
 
+// INCLUDES AND DEFINES ]
+
 /* ======================================================================== */
 /* Event server */
+
+// FORWARD DECLARATIONS [
 
 static
 nea_event_t *nh_notifier_event(nua_handle_t *nh,
@@ -65,6 +71,10 @@ void authorize_watcher(nea_server_t *nes,
 		       nea_event_t *ev,
 		       nea_subnode_t *sn,
 		       sip_t const *sip);
+
+// FORWARD DECLARATIONS ]
+
+// nua_stack_notifier [
 
 void
 nua_stack_notifier(nua_t *nua, nua_handle_t *nh, nua_event_t e, tagi_t const *tags)
@@ -129,8 +139,12 @@ nua_stack_notifier(nua_t *nua, nua_handle_t *nh, nua_event_t e, tagi_t const *ta
   su_home_deinit(home);
 }
 
+// nua_stack_notifier ]
+
 
 /* Create a event view for notifier */
+// nh_notifier_event [
+
 static
 nea_event_t *nh_notifier_event(nua_handle_t *nh,
 			       su_home_t *home,
@@ -185,7 +199,11 @@ nea_event_t *nh_notifier_event(nua_handle_t *nh,
   return ev;
 }
 
+// nh_notifier_event ]
+
 /* Callback from nea_server asking nua to authorize subscription */
+// authorize_watcher [
+
 static
 void authorize_watcher(nea_server_t *nes,
 		       nua_handle_t *nh,
@@ -248,8 +266,12 @@ void authorize_watcher(nea_server_t *nes,
 		   TAG_END());
 }
 
+// authorize_watcher ]
+
 /* ---------------------------------------------------------------------- */
 /* Authorization of watchers by application */
+
+// nua_stack_authorize [
 
 void nua_stack_authorize(nua_t *nua,
 			 nua_handle_t *nh,
@@ -273,7 +295,11 @@ void nua_stack_authorize(nua_t *nua,
   }
 }
 
+// nua_stack_authorize ]
+
 /** @internal Shutdown notifier object */
+// nh_notifier_shutdown [
+
 int nh_notifier_shutdown(nua_handle_t *nh,
 			 nea_event_t *ev,
 			 tag_type_t t,
@@ -312,8 +338,12 @@ int nh_notifier_shutdown(nua_handle_t *nh,
   return busy;
 }
 
+// nh_notifier_shutdown ]
+
 
 /** @internal Terminate notifier. */
+// nua_stack_terminate [
+
 void nua_stack_terminate(nua_t *nua,
 			 nua_handle_t *nh,
 			 nua_event_t e,
@@ -352,3 +382,5 @@ void nua_stack_terminate(nua_t *nua,
 
   nua_stack_event(nua, nh, NULL, e, SIP_200_OK, NULL);
 }
+
+// nua_stack_terminate ]

@@ -1,3 +1,5 @@
+// LICENSE [
+
 /*
  * This file is part of the Sofia-SIP package
  *
@@ -31,6 +33,10 @@
  * @copyright (C) 2007 Nokia Corporation.
  */
 
+// LICENSE ]
+
+// INCLUDES [
+
 #include "config.h"
 
 #undef NDEBUG
@@ -54,12 +60,20 @@
 #include <limits.h>
 #include <time.h>
 
+// INCLUDES ]
+
+// USAGE [
+
 static void usage(int exitcode)
 {
   fprintf(exitcode ? stderr : stdout,
 	  "usage: %s [--xml=logfile] case,...\n", s2_tester);
   exit(exitcode);
 }
+
+// USAGE ]
+
+// MAIN [
 
 int main(int argc, char *argv[])
 {
@@ -134,9 +148,9 @@ int main(int argc, char *argv[])
   exit(failed ? EXIT_FAILURE : EXIT_SUCCESS);
 }
 
-/* ---------------------------------------------------------------------- */
+// MAIN ]
 
-/* -- Globals -------------------------------------------------------------- */
+// GLOBALS [
 
 struct s2nua *s2;
 
@@ -168,7 +182,9 @@ char const s2_auth3_digest_str[] =
 
 char const s2_auth3_credentials[] = "Digest:\"s2test3\":abc:abc";
 
-/* -- NUA events -------------------------------------------------------- */
+// GLOBALS ]
+
+// S2_REMOVE_EVENT [
 
 struct event *s2_remove_event(struct event *e)
 {
@@ -179,6 +195,10 @@ struct event *s2_remove_event(struct event *e)
 
   return e;
 }
+
+// S2_REMOVE_EVENT ]
+
+// S2_FREE_EVENT [
 
 void s2_free_event(struct event *e)
 {
@@ -193,12 +213,20 @@ void s2_free_event(struct event *e)
   }
 }
 
+// S2_FREE_EVENT ]
+
+// S2_FLUSH_EVENTS [
+
 void s2_flush_events(void)
 {
   while (s2->events) {
     s2_free_event(s2->events);
   }
 }
+
+// S2_FLUSH_EVENTS ]
+
+// S2_NEXT_EVENT [
 
 struct event *s2_next_event(void)
 {
@@ -209,6 +237,10 @@ struct event *s2_next_event(void)
     su_root_step(s2base->root, 100);
   }
 }
+
+// S2_NEXT_EVENT ]
+
+// S2_WAIT_FOR_EVENT [
 
 struct event *s2_wait_for_event(nua_event_t event, int status)
 {
@@ -227,12 +259,20 @@ struct event *s2_wait_for_event(nua_event_t event, int status)
   }
 }
 
+// S2_WAIT_FOR_EVENT ]
+
+// S2_CHECK_EVENT [
+
 int s2_check_event(nua_event_t event, int status)
 {
   struct event *e = s2_wait_for_event(event, status);
   s2_free_event(e);
   return e != NULL;
 }
+
+// S2_CHECK_EVENT ]
+
+// S2_CHECK_CALLSTATE [
 
 int s2_check_callstate(enum nua_callstate state)
 {
@@ -251,6 +291,10 @@ int s2_check_callstate(enum nua_callstate state)
   return retval;
 }
 
+// S2_CHECK_CALLSTATE ]
+
+// S2_CHECK_SUBSTATE [
+
 int s2_check_substate(struct event *e, enum nua_substate state)
 {
   int retval = 0;
@@ -263,6 +307,10 @@ int s2_check_substate(struct event *e, enum nua_substate state)
 
   return retval;
 }
+
+// S2_CHECK_SUBSTATE ]
+
+// S2_NUA_CALLBACK [
 
 static void
 s2_nua_callback(nua_event_t event,
@@ -288,8 +336,9 @@ s2_nua_callback(nua_event_t event,
   *prev = e, e->prev = prev;
 }
 
+// S2_NUA_CALLBACK ]
 
-/* ====================================================================== */
+// SOFIA LOG EXPORTS [
 
 SOFIAPUBVAR su_log_t nua_log[];
 SOFIAPUBVAR su_log_t soa_log[];
@@ -297,6 +346,10 @@ SOFIAPUBVAR su_log_t nea_log[];
 SOFIAPUBVAR su_log_t nta_log[];
 SOFIAPUBVAR su_log_t tport_log[];
 SOFIAPUBVAR su_log_t su_log_default[];
+
+// SOFIA LOG EXPORTS ]
+
+// S2_SETUP_LOGS [
 
 void
 s2_setup_logs(int level)
@@ -313,6 +366,10 @@ s2_setup_logs(int level)
       tport_set_params(s2sip->master, TPTAG_LOG(level > 1), TAG_END());
   }
 }
+
+// S2_SETUP_LOGS ]
+
+// S2_NUA_SETUP [
 
 nua_t *s2_nua_setup(char const *label,
 		    tag_type_t tag, tag_value_t value, ...)
@@ -358,6 +415,10 @@ nua_t *s2_nua_setup(char const *label,
   return s2->nua;
 }
 
+// S2_NUA_SETUP ]
+
+// S2_NUA_FAST_FORWARD [
+
 void
 s2_nua_fast_forward(unsigned long seconds,
 		    su_root_t *steproot)
@@ -371,6 +432,10 @@ s2_nua_fast_forward(unsigned long seconds,
   if (steproot)
     su_root_step(steproot, 0);
 }
+
+// S2_NUA_FAST_FORWARD ]
+
+// S2_NUA_TEARDOWN [
 
 void s2_nua_teardown(void)
 {
@@ -387,7 +452,9 @@ void s2_nua_teardown(void)
 
 }
 
-/* ====================================================================== */
+// S2_NUA_TEARDOWN ]
+
+// S2_REGISTER_SETUP [
 
 /** Register NUA user.
  *
@@ -427,6 +494,10 @@ void s2_register_setup(void)
   s2->registration->nh = nh;
 }
 
+// S2_REGISTER_SETUP ]
+
+// S2_REGISTER_TEARDOWN [
+
 /** Un-register NUA user.
  *
  * <pre>
@@ -460,6 +531,10 @@ void s2_register_teardown(void)
     s2->registration->nh = NULL;
   }
 }
+
+// S2_REGISTER_TEARDOWN ]
+
+// S2_SAVE_REGISTER [
 
 int
 s2_save_register(struct message *rm)
@@ -519,3 +594,5 @@ s2_save_register(struct message *rm)
 
   return 0;
 }
+
+// S2_SAVE_REGISTER ]

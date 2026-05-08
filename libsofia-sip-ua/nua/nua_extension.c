@@ -30,6 +30,8 @@
  * @date Created: Mon Nov 13 15:18:54 EET 2006
  */
 
+// INCLUDES [
+
 #include "config.h"
 
 #include <stddef.h>
@@ -44,6 +46,10 @@
 #include <sofia-sip/sip_status.h>
 
 #include "nua_stack.h"
+
+// INCLUDES ]
+
+// EXTENSION CLIENT METHODS [
 
 /**Send a request message with an extension method.
  *
@@ -91,11 +97,19 @@ static nua_client_methods_t const nua_method_client_methods = {
   NULL,				/* crm_complete */
 };
 
+// EXTENSION CLIENT METHODS ]
+
+// nua_stack_method [
+
 int
 nua_stack_method(nua_t *nua, nua_handle_t *nh, nua_event_t e, tagi_t const *tags)
 {
   return nua_client_create(nh, e, &nua_method_client_methods, tags);
 }
+
+// nua_stack_method ]
+
+// EXTENSION SERVER METHODS [
 
 /** @NUA_EVENT nua_r_method
  *
@@ -164,3 +178,5 @@ nua_server_methods_t const nua_extension_server_methods =
     nua_base_server_respond,
     nua_base_server_report,
   };
+
+// EXTENSION SERVER METHODS ]

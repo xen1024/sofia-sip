@@ -117,7 +117,7 @@ char const nua_application_sdp[] = "application/sdp";
 /* ----------------------------------------------------------------------
  * Initialization & deinitialization
  */
-
+// nua_stack_init [
 int nua_stack_init(su_root_t *root, nua_t *nua)
 {
   su_home_t *home;
@@ -206,7 +206,7 @@ int nua_stack_init(su_root_t *root, nua_t *nua)
 
   return 0;
 }
-
+// nua_stack_init ]
 void nua_stack_deinit(su_root_t *root, nua_t *nua)
 {
   nua_handle_t *nh, *nh_next;

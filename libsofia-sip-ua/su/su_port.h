@@ -259,6 +259,8 @@ int su_port_wakeup(su_port_t *self)
   return base->sup_vtable->su_port_wakeup(self);
 }
 
+// su_port_register [
+
 su_inline
 int su_port_register(su_port_t *self,
 		     su_root_t *root,
@@ -268,9 +270,12 @@ int su_port_register(su_port_t *self,
 		     int priority)
 {
   su_virtual_port_t *base = (su_virtual_port_t *)self;
+  printf("su_port_register\n");
   return base->sup_vtable->
     su_port_register(self, root, wait, callback, arg, priority);
 }
+
+// su_port_register ]
 
 su_inline
 int su_port_unregister(su_port_t *self,

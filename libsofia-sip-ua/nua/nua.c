@@ -80,7 +80,7 @@ extern char const NUA_DEBUG[];
  * #nua_log is set using #NUA_DEBUG environment variable.
  */
 su_log_t nua_log[] = { SU_LOG_INIT("nua", "NUA_DEBUG", SU_DEBUG) };
-
+// nua_create [
 /**Create a @nua agent.
  *
  * This function creates a Sofia-SIP User Agent stack object (@nua) and
@@ -89,7 +89,7 @@ su_log_t nua_log[] = { SU_LOG_INIT("nua", "NUA_DEBUG", SU_DEBUG) };
  * @param root            Pointer to a root object
  * @param callback        Pointer to event callback function
  * @param magic           Pointer to callback context
- * @param tag, value, ... List of tagged parameters
+ * @param tag,ï¿½value, ... List of tagged parameters
  *
  * @retval !=NULL a pointer to a @nua stack object
  * @retval NULL upon an error
@@ -153,6 +153,8 @@ nua_t *nua_create(su_root_t *root,
 
     nua->nua_args = tl_adup(nua->nua_home, ta_args(ta));
 
+    su_debug_0("nua_start nargs=%i\n", nua->nua_args);
+
     su_task_copy(nua->nua_client, su_root_task(root));
 
     /* XXX: where to put this in the nua_server case? */
@@ -181,7 +183,7 @@ nua_t *nua_create(su_root_t *root,
 
   return nua;
 }
-
+// nua_create ]
 /* nua_shutdown() is documented with nua_stack_shutdown() */
 
 void nua_shutdown(nua_t *nua)

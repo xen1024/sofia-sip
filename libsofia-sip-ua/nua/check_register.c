@@ -31,6 +31,8 @@
  * @copyright (C) 2008 Nokia Corporation.
  */
 
+// INCLUDES [
+
 #include "config.h"
 
 #undef NDEBUG
@@ -50,7 +52,15 @@
 
 SOFIAPUBVAR su_log_t tport_log[];
 
+// INCLUDES ]
+
+// GLOBALS [
+
 static nua_t *nua;
+
+// GLOBALS ]
+
+// SETUP AND TEARDOWN [
 
 static void register_setup(void)
 {
@@ -110,7 +120,11 @@ static void add_register_fixtures(TCase *tc, int threading, int pingpong)
   tcase_add_checked_fixture(tc, setup, register_teardown);
 }
 
+// SETUP AND TEARDOWN ]
+
 /* ---------------------------------------------------------------------- */
+
+// register_1_0_1 [
 
 START_TEST(register_1_0_1)
 {
@@ -132,6 +146,10 @@ START_TEST(register_1_0_1)
 
 } END_TEST
 
+// register_1_0_1 ]
+
+
+// register_1_1_1 [
 
 START_TEST(register_1_1_1)
 {
@@ -143,6 +161,10 @@ START_TEST(register_1_1_1)
 
 } END_TEST
 
+// register_1_1_1 ]
+
+
+// register_1_1_2 [
 
 START_TEST(register_1_1_2)
 {
@@ -198,7 +220,11 @@ START_TEST(register_1_1_2)
 
 } END_TEST
 
+// register_1_1_2 ]
+
 /* ---------------------------------------------------------------------- */
+
+// NAT HELPERS [
 
 static char const receive_natted[] = "received=4.255.255.9";
 static char const receive_natted2[] = "received=4.255.255.10";
@@ -225,7 +251,11 @@ static sip_via_t *natted_via(struct message *m, const char *receive_natted)
   return via;
 }
 
+// NAT HELPERS ]
+
 /* ---------------------------------------------------------------------- */
+
+// register_1_2_1 [
 
 START_TEST(register_1_2_1) {
   nua_handle_t *nh;
@@ -275,6 +305,10 @@ START_TEST(register_1_2_1) {
 
 } END_TEST
 
+// register_1_2_1 ]
+
+
+// make_auth_natted_register [
 
 static nua_handle_t *make_auth_natted_register(
   nua_handle_t *nh,
@@ -321,6 +355,10 @@ static nua_handle_t *make_auth_natted_register(
   return nh;
 }
 
+// make_auth_natted_register ]
+
+// register_1_2_2_1 [
+
 START_TEST(register_1_2_2_1)
 {
   nua_handle_t *nh = nua_handle(nua, NULL, TAG_END());
@@ -334,6 +372,10 @@ START_TEST(register_1_2_2_1)
   s2_register_teardown();
 }
 END_TEST
+
+// register_1_2_2_1 ]
+
+// register_1_2_2_2 [
 
 START_TEST(register_1_2_2_2)
 {
@@ -414,6 +456,10 @@ START_TEST(register_1_2_2_2)
 
 } END_TEST
 
+// register_1_2_2_2 ]
+
+
+// register_1_2_2_3 [
 
 START_TEST(register_1_2_2_3)
 {
@@ -468,6 +514,10 @@ START_TEST(register_1_2_2_3)
 
 } END_TEST
 
+// register_1_2_2_3 ]
+
+
+// register_1_2_3 [
 
 START_TEST(register_1_2_3) {
   nua_handle_t *nh;
@@ -514,8 +564,12 @@ START_TEST(register_1_2_3) {
 
 } END_TEST
 
+// register_1_2_3 ]
+
 
 /* ---------------------------------------------------------------------- */
+
+// register_1_3_1 [
 
 START_TEST(register_1_3_1)
 {
@@ -568,6 +622,10 @@ START_TEST(register_1_3_1)
 
 } END_TEST
 
+// register_1_3_1 ]
+
+
+// register_1_3_2_1 [
 
 START_TEST(register_1_3_2_1)
 {
@@ -584,6 +642,10 @@ START_TEST(register_1_3_2_1)
 }
 END_TEST
 
+// register_1_3_2_1 ]
+
+
+// register_1_3_2_2 [
 
 START_TEST(register_1_3_2_2)
 {
@@ -642,6 +704,10 @@ START_TEST(register_1_3_2_2)
   s2_register_teardown();
 }
 END_TEST
+
+// register_1_3_2_2 ]
+
+// register_1_3_3_1 [
 
 #if nomore
 START_TEST(register_1_3_3_1)
@@ -735,6 +801,10 @@ START_TEST(register_1_3_3_1)
 }
 END_TEST
 #endif
+
+// register_1_3_3_1 ]
+
+// register_1_3_3_2 [
 
 START_TEST(register_1_3_3_2)
 {
@@ -838,7 +908,11 @@ START_TEST(register_1_3_3_2)
 }
 END_TEST
 
+// register_1_3_3_2 ]
+
 /* ---------------------------------------------------------------------- */
+
+// REGISTER TEST SUITES [
 
 TCase *register_tcase(int threading)
 {
@@ -877,7 +951,11 @@ TCase *pingpong_tcase(int threading)
   return tc;
 }
 
+// REGISTER TEST SUITES ]
+
 /* ---------------------------------------------------------------------- */
+
+// REGISTRAR SETUP AND TEARDOWN [
 
 static struct dialog *dialog = NULL;
 
@@ -939,6 +1017,10 @@ static void add_registrar_fixtures(TCase *tc, int threading)
   tcase_add_checked_fixture(tc, setup, registrar_teardown);
 }
 
+// REGISTRAR SETUP AND TEARDOWN ]
+
+// registrar_1_4_0 [
+
 START_TEST(registrar_1_4_0)
 {
   struct event *event;
@@ -967,6 +1049,10 @@ START_TEST(registrar_1_4_0)
   nua_handle_destroy(nh);
 }
 END_TEST
+
+// registrar_1_4_0 ]
+
+// registrar_1_4_1 [
 
 START_TEST(registrar_1_4_1)
 {
@@ -1024,6 +1110,10 @@ START_TEST(registrar_1_4_1)
 }
 END_TEST
 
+// registrar_1_4_1 ]
+
+// SUITE REGISTRATION [
+
 TCase *registrar_tcase(int threading)
 {
   TCase *tc = tcase_create("1.4 - REGISTER server");
@@ -1044,4 +1134,6 @@ void check_register_cases(Suite *suite, int threading)
   suite_add_tcase(suite, pingpong_tcase(threading));
   suite_add_tcase(suite, registrar_tcase(threading));
 }
+
+// SUITE REGISTRATION ]
 

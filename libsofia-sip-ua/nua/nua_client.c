@@ -30,6 +30,8 @@
  * @date Created: Tue Feb  3 16:10:45 EET 2009
  */
 
+// INCLUDES AND DEFINES [
+
 #include "config.h"
 
 #include <stddef.h>
@@ -63,9 +65,17 @@
 
 #include <sofia-sip/su_wait.h>
 
+// INCLUDES AND DEFINES ]
+
+// FORWARD DECLARATIONS [
+
 #if 0
 su_inline int can_redirect(sip_contact_t const *m, sip_method_t method);
 #endif
+
+// FORWARD DECLARATIONS ]
+
+// CLIENT REQUEST DOCUMENTATION AND FORWARDS [
 
 /**@internal
  *
@@ -127,6 +137,10 @@ static int nua_client_request_sendmsg(nua_client_request_t *cr);
 static void nua_client_restart_after(su_root_magic_t *magic,
 				     su_timer_t *timer,
 				     nua_client_request_t *cr);
+
+// CLIENT REQUEST DOCUMENTATION AND FORWARDS ]
+
+// nua_client_create [
 
 /**Create a client request.
  *
@@ -201,6 +215,10 @@ int nua_client_create(nua_handle_t *nh,
   return nua_client_init_request(cr);
 }
 
+// nua_client_create ]
+
+// nua_client_tcreate [
+
 int nua_client_tcreate(nua_handle_t *nh,
 		       int event,
 		       nua_client_methods_t const *methods,
@@ -214,7 +232,13 @@ int nua_client_tcreate(nua_handle_t *nh,
   return retval;
 }
 
+// nua_client_tcreate ]
+
+// CLIENT REQUEST REF COUNTING [
+
 #if HAVE_MEMLEAK_LOG
+// nua_client_request_ref_by [
+
 nua_client_request_t *
 nua_client_request_ref_by(nua_client_request_t *cr,
 			  char const *where, unsigned line, char const *who)
@@ -224,6 +248,10 @@ nua_client_request_ref_by(nua_client_request_t *cr,
 	      ++(cr->cr_refs), where, line, who));
   return cr;
 }
+
+// nua_client_request_ref_by ]
+
+// nua_client_request_unref_by [
 
 int nua_client_request_unref_by(nua_client_request_t *cr,
 				char const *where, unsigned line, char const *who)
@@ -242,12 +270,20 @@ int nua_client_request_unref_by(nua_client_request_t *cr,
     return 1;
   }
 }
+
+// nua_client_request_unref_by ]
 #else
+// nua_client_request_ref [
+
 nua_client_request_t *nua_client_request_ref(nua_client_request_t *cr)
 {
   cr->cr_refs++;
   return cr;
 }
+
+// nua_client_request_ref ]
+
+// nua_client_request_unref [
 
 int nua_client_request_unref(nua_client_request_t *cr)
 {
@@ -261,7 +297,13 @@ int nua_client_request_unref(nua_client_request_t *cr)
     return 1;
   }
 }
+
+// nua_client_request_unref ]
 #endif
+
+// CLIENT REQUEST REF COUNTING ]
+
+// nua_client_request_queue [
 
 int nua_client_request_queue(nua_client_request_t *cr)
 {
@@ -300,6 +342,12 @@ int nua_client_request_queue(nua_client_request_t *cr)
   return queued;
 }
 
+// nua_client_request_queue ]
+
+// CLIENT REQUEST LIFECYCLE [
+
+// nua_client_request_remove [
+
 int
 nua_client_request_remove(nua_client_request_t *cr)
 {
@@ -323,6 +371,10 @@ nua_client_request_remove(nua_client_request_t *cr)
   return nua_client_request_unref(cr);
 }
 
+// nua_client_request_remove ]
+
+// nua_client_request_clean [
+
 int
 nua_client_request_clean(nua_client_request_t *cr)
 {
@@ -332,6 +384,10 @@ nua_client_request_clean(nua_client_request_t *cr)
   }
   return 0;
 }
+
+// nua_client_request_clean ]
+
+// nua_client_request_complete [
 
 int
 nua_client_request_complete(nua_client_request_t *cr)
@@ -348,6 +404,12 @@ nua_client_request_complete(nua_client_request_t *cr)
 
   return nua_client_request_remove(cr);
 }
+
+// nua_client_request_complete ]
+
+// CLIENT REQUEST LIFECYCLE ]
+
+// nua_client_request_destroy [
 
 static void
 nua_client_request_destroy(nua_client_request_t *cr)
@@ -387,7 +449,13 @@ nua_client_request_destroy(nua_client_request_t *cr)
   nua_handle_unref(nh);
 }
 
+// nua_client_request_destroy ]
+
+// CLIENT REQUEST BINDING AND STATE [
+
 /** Bind client request to a dialog usage */
+// nua_client_bind [
+
 int nua_client_bind(nua_client_request_t *cr, nua_dialog_usage_t *du)
 {
   assert(cr);
@@ -416,6 +484,8 @@ int nua_client_bind(nua_client_request_t *cr, nua_dialog_usage_t *du)
   return 0;
 }
 
+// nua_client_bind ]
+
 /** Check if client request is in progress.
  *
  * A client request is in progress, if
@@ -423,12 +493,22 @@ int nua_client_bind(nua_client_request_t *cr, nua_dialog_usage_t *du)
  * 2) it is waiting credentials from application
  * 3) it is waiting for Retry-After timer
  */
+// nua_client_request_in_progress [
+
 int
 nua_client_request_in_progress(nua_client_request_t const *cr)
 {
   return cr &&
     (cr->cr_orq || cr->cr_wait_for_cred || cr->cr_timer);
 }
+
+// nua_client_request_in_progress ]
+
+// CLIENT REQUEST BINDING AND STATE ]
+
+// CLIENT REQUEST INIT [
+
+// nua_client_init_request [
 
 /**Initialize client request for sending.
  *
@@ -446,6 +526,8 @@ int nua_client_init_request(nua_client_request_t *cr)
   return retval;
 }
 
+// nua_client_init_request ]
+
 /**Initialize client request for sending.
  *
  * This function is called when the request is taken from queue and sent.
@@ -453,6 +535,8 @@ int nua_client_init_request(nua_client_request_t *cr)
  * @retval 0 if request is pending
  * @retval >=1 if error event has been sent
  */
+// nua_client_init_request0 [
+
 static
 int nua_client_init_request0(nua_client_request_t *cr)
 {
@@ -607,6 +691,12 @@ int nua_client_init_request0(nua_client_request_t *cr)
   return nua_client_request_try(cr);
 }
 
+// nua_client_init_request0 ]
+
+// CLIENT REQUEST INIT ]
+
+// nua_client_request_template [
+
 msg_t *nua_client_request_template(nua_client_request_t *cr)
 {
   nua_handle_t *nh = cr->cr_owner;
@@ -635,6 +725,11 @@ msg_t *nua_client_request_template(nua_client_request_t *cr)
   return msg;
 }
 
+// nua_client_request_template ]
+
+// CLIENT REQUEST RESTART AND RESEND [
+
+// nua_client_restart_request [
 
 /** Restart the request message.
  *
@@ -662,6 +757,8 @@ int nua_client_restart_request(nua_client_request_t *cr,
   return 0;
 }
 
+// nua_client_restart_request ]
+
 /** Resend the request message.
  *
  * A resent request has completed once successfully - restarted has not.
@@ -669,6 +766,8 @@ int nua_client_restart_request(nua_client_request_t *cr,
  * @retval 0 if request is pending
  * @retval >=1 if error event has been sent
  */
+// nua_client_resend_request [
+
 int nua_client_resend_request(nua_client_request_t *cr,
 			      int terminating)
 {
@@ -696,6 +795,13 @@ int nua_client_resend_request(nua_client_request_t *cr,
   return 0;
 }
 
+// nua_client_resend_request ]
+
+// CLIENT REQUEST RESTART AND RESEND ]
+
+// CLIENT REQUEST SEND [
+
+// nua_client_request_try [
 
 /** Send a request message.
  *
@@ -715,12 +821,16 @@ int nua_client_request_try(nua_client_request_t *cr)
   return error;
 }
 
+// nua_client_request_try ]
+
 /**Send a request message.
  *
  * @retval 0 if request is pending
  * @retval >=1 if error event has been sent
  * @retval < 0 if no error event has been sent
  */
+// nua_client_request_sendmsg [
+
 static
 int nua_client_request_sendmsg(nua_client_request_t *cr)
 {
@@ -910,6 +1020,14 @@ int nua_client_request_sendmsg(nua_client_request_t *cr)
   return error;
 }
 
+// nua_client_request_sendmsg ]
+
+// CLIENT REQUEST SEND ]
+
+// BASE CLIENT REQUEST [
+
+// nua_base_client_trequest [
+
 /**Add tags to request message and send it,
  *
  * @retval 0 success
@@ -930,6 +1048,8 @@ int nua_base_client_trequest(nua_client_request_t *cr,
   return retval;
 }
 
+// nua_base_client_trequest ]
+
 /** Send request.
  *
  * @retval 0 success
@@ -938,6 +1058,8 @@ int nua_base_client_trequest(nua_client_request_t *cr,
  * @retval -2 if error occurred, event has not been sent
  * @retval >=1 if error event has been sent
  */
+// nua_base_client_request [
+
 int nua_base_client_request(nua_client_request_t *cr, msg_t *msg, sip_t *sip,
 			    tagi_t const *tags)
 {
@@ -989,6 +1111,14 @@ int nua_base_client_request(nua_client_request_t *cr, msg_t *msg, sip_t *sip,
   return 0;
 }
 
+// nua_base_client_request ]
+
+// BASE CLIENT REQUEST ]
+
+// INTERCEPT QUERY RESULTS [
+
+// nua_client_intercept_response [
+
 static inline void nua_client_intercept_response(nua_client_request_t *cr,
                                                  int status,
                                                  char const *phrase,
@@ -1020,6 +1150,10 @@ static inline void nua_client_intercept_response(nua_client_request_t *cr,
     }
   }
 }
+
+// nua_client_intercept_response ]
+
+// nua_client_intercept_query_results [
 
 int nua_client_intercept_query_results(const void *handle, void *_cr,
                                         nta_outgoing_t *orq,
@@ -1079,7 +1213,13 @@ int nua_client_intercept_query_results(const void *handle, void *_cr,
   return 0;
 }
 
+// nua_client_intercept_query_results ]
+
+// INTERCEPT QUERY RESULTS ]
+
 /** Callback for nta client transaction */
+// nua_client_orq_response [
+
 int
 nua_client_orq_response(nua_client_request_t *cr,
 			nta_outgoing_t *orq,
@@ -1107,6 +1247,8 @@ nua_client_orq_response(nua_client_request_t *cr,
   return 0;
 }
 
+// nua_client_orq_response ]
+
 /**Return response to the client request.
  *
  * Return a response generated by the stack. This function is used to return
@@ -1118,6 +1260,8 @@ nua_client_orq_response(nua_client_request_t *cr,
  * @retval 1 if response event was final
  * @retval 2 if response event destroyed the handle, too.
  */
+// nua_client_return [
+
 int nua_client_return(nua_client_request_t *cr,
 		      int status,
 		      char const *phrase,
@@ -1129,6 +1273,8 @@ int nua_client_return(nua_client_request_t *cr,
   return 1;
 }
 
+// nua_client_return ]
+
 /** Process response to the client request.
  *
  * The response can be generated by the stack (@a sip is NULL) or
@@ -1138,6 +1284,8 @@ int nua_client_return(nua_client_request_t *cr,
  * @retval 1 if response event was final
  * @retval 2 if response event destroyed the handle, too.
  */
+// nua_client_response [
+
 int nua_client_response(nua_client_request_t *cr,
 			int status,
 			char const *phrase,
@@ -1224,11 +1372,17 @@ int nua_client_response(nua_client_request_t *cr,
   return retval;
 }
 
+// nua_client_response ]
+
 /** Check if request should be restarted.
  *
  * @retval 1 if restarted or waiting for restart
  * @retval 0 otherwise
  */
+// CLIENT REQUEST CHECK RESTART [
+
+// nua_client_check_restart [
+
 int nua_client_check_restart(nua_client_request_t *cr,
 			     int status,
 			     char const *phrase,
@@ -1248,6 +1402,10 @@ int nua_client_check_restart(nua_client_request_t *cr,
   else
     return nua_base_client_check_restart(cr, status, phrase, sip);
 }
+
+// nua_client_check_restart ]
+
+// nua_base_client_check_restart [
 
 int nua_base_client_check_restart(nua_client_request_t *cr,
 				  int status,
@@ -1384,6 +1542,8 @@ int nua_base_client_check_restart(nua_client_request_t *cr,
   return 0;  /* This was a final response that cannot be restarted. */
 }
 
+// nua_base_client_check_restart ]
+
 #if 0
 su_inline
 int can_redirect(sip_contact_t const *m, sip_method_t method)
@@ -1403,7 +1563,11 @@ int can_redirect(sip_contact_t const *m, sip_method_t method)
 }
 #endif
 
+// CLIENT REQUEST CHECK RESTART ]
+
 /** @internal Add authorization data */
+// nh_authorize [
+
 static int nh_authorize(nua_handle_t *nh, tag_type_t tag, tag_value_t value, ...)
 {
   int retval = 0;
@@ -1431,6 +1595,8 @@ static int nh_authorize(nua_handle_t *nh, tag_type_t tag, tag_value_t value, ...
 
   return retval;
 }
+
+// nh_authorize ]
 
 /** @NUA_EVENT nua_r_authenticate
  *
@@ -1460,6 +1626,8 @@ static int nh_authorize(nua_handle_t *nh, tag_type_t tag, tag_value_t value, ...
  *
  * @END_NUA_EVENT
  */
+
+// nua_stack_authenticate [
 
 void
 nua_stack_authenticate(nua_t *nua, nua_handle_t *nh, nua_event_t e,
@@ -1495,7 +1663,13 @@ nua_stack_authenticate(nua_t *nua, nua_handle_t *nh, nua_event_t e,
   }
 }
 
+// nua_stack_authenticate ]
+
+// CLIENT REQUEST RESTART [
+
 /** Request restarted by timer */
+// nua_client_restart_after [
+
 static void
 nua_client_restart_after(su_root_magic_t *magic,
 			 su_timer_t *timer,
@@ -1507,11 +1681,15 @@ nua_client_restart_after(su_root_magic_t *magic,
   nua_client_request_unref(cr);
 }
 
+// nua_client_restart_after ]
+
 /** Restart request.
  *
  * @retval 1 if restarted
  * @retval 0 otherwise
  */
+// nua_client_restart [
+
 int nua_client_restart(nua_client_request_t *cr,
 		       int status, char const *phrase)
 {
@@ -1546,6 +1724,12 @@ int nua_client_restart(nua_client_request_t *cr,
   return 1;
 }
 
+// nua_client_restart ]
+
+// CLIENT REQUEST RESTART ]
+
+// nua_client_set_target [
+
 int nua_client_set_target(nua_client_request_t *cr, url_t const *target)
 {
   url_t *new_target, *old_target = cr->cr_target;
@@ -1562,6 +1746,12 @@ int nua_client_set_target(nua_client_request_t *cr, url_t const *target)
 
   return 0;
 }
+
+// nua_client_set_target ]
+
+// BASE CLIENT RESPONSE [
+
+// nua_base_client_tresponse [
 
 /**@internal
  * Relay response event to the application.
@@ -1592,6 +1782,8 @@ int nua_base_client_tresponse(nua_client_request_t *cr,
   return retval;
 }
 
+// nua_base_client_tresponse ]
+
 /**@internal
  * Relay response event to the application.
  *
@@ -1603,6 +1795,8 @@ int nua_base_client_tresponse(nua_client_request_t *cr,
  * @retval 1 if event was final
  * @retval 2 if event destroyed the handle, too.
  */
+// nua_base_client_response [
+
 int nua_base_client_response(nua_client_request_t *cr,
 			     int status, char const *phrase,
 			     sip_t const *sip,
@@ -1673,7 +1867,15 @@ int nua_base_client_response(nua_client_request_t *cr,
   return nua_client_next_request(nh->nh_ds->ds_cr, method == sip_method_invite);
 }
 
+// nua_base_client_response ]
+
+// BASE CLIENT RESPONSE ]
+
+// CLIENT REPORT AND NEXT [
+
 /** Send event, zap transaction but leave cr in list */
+// nua_client_report [
+
 int nua_client_report(nua_client_request_t *cr,
 		      int status, char const *phrase,
 		      sip_t const *sip,
@@ -1698,6 +1900,10 @@ int nua_client_report(nua_client_request_t *cr,
   return 1;
 }
 
+// nua_client_report ]
+
+// nua_client_treport [
+
 int nua_client_treport(nua_client_request_t *cr,
 		       int status, char const *phrase,
 		       sip_t const *sip,
@@ -1711,6 +1917,10 @@ int nua_client_treport(nua_client_request_t *cr,
   ta_end(ta);
   return retval;
 }
+
+// nua_client_treport ]
+
+// nua_client_next_request [
 
 int nua_client_next_request(nua_client_request_t *cr, int invite)
 {
@@ -1727,6 +1937,10 @@ int nua_client_next_request(nua_client_request_t *cr, int invite)
   return 1;
 }
 
+// nua_client_next_request ]
+
+// nua_client_request_pending [
+
 nua_client_request_t *
 nua_client_request_pending(nua_client_request_t const *cr)
 {
@@ -1736,6 +1950,12 @@ nua_client_request_pending(nua_client_request_t const *cr)
 
   return NULL;
 }
+
+// nua_client_request_pending ]
+
+// CLIENT REPORT AND NEXT ]
+
+// nua_stack_init_handle [
 
 /**@internal
  * Save handle parameters and initial authentication info.
@@ -1765,3 +1985,5 @@ int nua_stack_init_handle(nua_t *nua, nua_handle_t *nh, tagi_t const *tags)
 
   return 0;
 }
+
+// nua_stack_init_handle ]

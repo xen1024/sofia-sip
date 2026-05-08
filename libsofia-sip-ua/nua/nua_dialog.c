@@ -30,6 +30,8 @@
  * @date Created: Wed Mar  8 11:48:49 EET 2006 ppessi
  */
 
+// INCLUDES AND DEFINES [
+
 #include "config.h"
 
 #include <stddef.h>
@@ -61,14 +63,22 @@
 #endif
 #endif
 
+// INCLUDES AND DEFINES ]
+
 /* ======================================================================== */
 /* Dialog handling */
+
+// FORWARD DECLARATIONS [
 
 static void nua_dialog_usage_remove_at(nua_owner_t*, nua_dialog_state_t*,
 				       nua_dialog_usage_t**,
 				       nua_client_request_t *cr,
 				       nua_server_request_t *sr);
 static void nua_dialog_log_usage(nua_owner_t *, nua_dialog_state_t *);
+
+// FORWARD DECLARATIONS ]
+
+// nua_dialog_uas_route [
 
 /**@internal
  * UAS tag and route.
@@ -100,6 +110,8 @@ void nua_dialog_uas_route(nua_owner_t *own,
     nta_leg_rtag(ds->ds_leg, sip->sip_from->a_tag);
 }
 
+// nua_dialog_uas_route ]
+
 /**@internal
  * UAC tag and route.
  *
@@ -111,6 +123,9 @@ void nua_dialog_uas_route(nua_owner_t *own,
  * @param rtag if true, set remote tag within the leg
  * @param initial if true, @a sip is response to initial transaction
  */
+
+// nua_dialog_uac_route [
+
 void nua_dialog_uac_route(nua_owner_t *own,
 			  nua_dialog_state_t *ds,
 			  sip_t const *sip,
@@ -137,7 +152,12 @@ void nua_dialog_uac_route(nua_owner_t *own,
     nta_leg_rtag(ds->ds_leg, sip->sip_to->a_tag);
 }
 
+// nua_dialog_uac_route ]
+
 /**@internal Store information from remote endpoint. */
+
+// nua_dialog_store_peer_info [
+
 void nua_dialog_store_peer_info(nua_owner_t *own,
 				nua_dialog_state_t *ds,
 				sip_t const *sip)
@@ -203,7 +223,12 @@ void nua_dialog_store_peer_info(nua_owner_t *own,
   }
 }
 
+// nua_dialog_store_peer_info ]
+
 /** Remove dialog information. */
+
+// DIALOG REMOVAL [
+
 int nua_dialog_zap(nua_owner_t *own,
 		   nua_dialog_state_t *ds)
 {
@@ -234,7 +259,12 @@ int nua_dialog_remove(nua_owner_t *own,
   return 0;
 }
 
+// DIALOG REMOVAL ]
+
 /** @internal Get dialog usage slot. */
+
+// DIALOG USAGE LOOKUP [
+
 nua_dialog_usage_t **
 nua_dialog_usage_at(nua_dialog_state_t const *ds,
 		    nua_usage_class const *kind,
@@ -292,7 +322,12 @@ char const *nua_dialog_usage_name(nua_dialog_usage_t const *du)
   return du->du_class->usage_name(du);
 }
 
+// DIALOG USAGE LOOKUP ]
+
 /** @internal Add dialog usage */
+
+// nua_dialog_usage_add [
+
 nua_dialog_usage_t *nua_dialog_usage_add(nua_owner_t *own,
 					 struct nua_dialog_state *ds,
 					 nua_usage_class const *uclass,
@@ -350,7 +385,12 @@ nua_dialog_usage_t *nua_dialog_usage_add(nua_owner_t *own,
   return NULL;
 }
 
+// nua_dialog_usage_add ]
+
 /** @internal Remove dialog usage. */
+
+// DIALOG USAGE REMOVE [
+
 void nua_dialog_usage_remove(nua_owner_t *own,
 			     nua_dialog_state_t *ds,
 			     nua_dialog_usage_t *du,
@@ -445,6 +485,10 @@ nua_dialog_usage_remove_at(nua_owner_t *own,
   }
 }
 
+// DIALOG USAGE REMOVE ]
+
+// nua_dialog_log_usage [
+
 static
 void nua_dialog_log_usage(nua_owner_t *own, nua_dialog_state_t *ds)
 {
@@ -480,7 +524,12 @@ void nua_dialog_log_usage(nua_owner_t *own, nua_dialog_state_t *ds)
   }
 }
 
+// nua_dialog_log_usage ]
+
 /** Deinitialize dialog and its usage. @internal */
+
+// DIALOG DEINIT AND PARAMS [
+
 void nua_dialog_deinit(nua_owner_t *own,
 		       nua_dialog_state_t *ds)
 {
@@ -516,6 +565,8 @@ void nua_base_usage_update_params(nua_dialog_usage_t const *du,
   (void)du, (void)changed, (void)params, (void)defaults;
 }
 
+// DIALOG DEINIT AND PARAMS ]
+
 /**@internal
  * Set refresh value suitably.
  *
@@ -525,6 +576,9 @@ void nua_base_usage_update_params(nua_dialog_usage_t const *du,
  *
  * If @a delta is 0, the dialog usage is never refreshed.
  */
+
+// DIALOG USAGE REFRESH [
+
 void nua_dialog_usage_set_refresh(nua_dialog_usage_t *du, unsigned delta)
 {
   if (delta == 0)
@@ -588,7 +642,12 @@ void nua_dialog_usage_reset_refresh(nua_dialog_usage_t *du)
   }
 }
 
+// DIALOG USAGE REFRESH ]
+
 /** @internal Refresh usage. */
+
+// nua_dialog_usage_refresh [
+
 void nua_dialog_usage_refresh(nua_owner_t *owner,
 			      nua_dialog_state_t *ds,
 			      nua_dialog_usage_t *du,
@@ -598,7 +657,12 @@ void nua_dialog_usage_refresh(nua_owner_t *owner,
   du->du_class->usage_refresh(owner, ds, du, now);
 }
 
+// nua_dialog_usage_refresh ]
+
 /** Terminate all dialog usages gracefully. */
+
+// DIALOG SHUTDOWN [
+
 int nua_dialog_shutdown(nua_owner_t *owner, nua_dialog_state_t *ds)
 {
   nua_dialog_usage_t *du;
@@ -681,3 +745,5 @@ int nua_dialog_repeat_shutdown(nua_owner_t *owner, nua_dialog_state_t *ds)
 
   return ds->ds_usage != NULL;
 }
+
+// DIALOG SHUTDOWN ]

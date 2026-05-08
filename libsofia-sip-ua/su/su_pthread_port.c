@@ -181,7 +181,7 @@ struct su_pthread_port_waiting_parent {
   pthread_cond_t cv[1];
   int waiting;
 };
-
+// su_pthreaded_port_start [
 /** Start a clone task running under a pthread.
  *
  * @internal
@@ -254,6 +254,8 @@ int su_pthreaded_port_start(su_port_create_f *create,
   pthread_attr_t attr;
   struct sched_param param;
 
+  printf("su_pthreaded_port_start NEW THREAD %p\n", magic);
+
   arg.create = create;
   arg.parent = parent;
   arg.magic = magic;
@@ -297,7 +299,8 @@ int su_pthreaded_port_start(su_port_create_f *create,
 
   return 0;
 }
-
+// su_pthreaded_port_start ]
+// su_pthread_port_clone_main [
 /** Main function for clone thread.
  *
  * @internal
@@ -313,6 +316,8 @@ static void *su_pthread_port_clone_main(void *varg)
 #endif
 
   task->sut_port = arg->create();
+
+  printf("B su_pthread_port_clone_main %p\n", task->sut_port);
 
   if (task->sut_port) {
     task->sut_root = su_salloc(su_port_home(task->sut_port),
@@ -380,7 +385,7 @@ static void *su_pthread_port_clone_main(void *varg)
 
   return NULL;			/* Exit from thread */
 }
-
+// su_pthread_port_clone_main ]
 /* Signal that parent can resume execution */
 static void su_pthread_port_return_to_parent(struct clone_args *arg,
 					     int retval)

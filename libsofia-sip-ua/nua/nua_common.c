@@ -31,6 +31,8 @@
  *
  */
 
+// INCLUDES [
+
 #include "config.h"
 
 #include <stddef.h>
@@ -74,7 +76,13 @@
 
 #include "nua_stack.h"
 
+// INCLUDES ]
+
+// FORWARD DECLARATIONS [
+
 static void nh_destructor(void *arg);
+
+// FORWARD DECLARATIONS ]
 
 /**@internal
  * Create an operation handle
@@ -98,6 +106,9 @@ static void nh_destructor(void *arg);
  * @note
  * This function is called by both stack and application sides.
  */
+
+// nh_create_handle [
+
 nua_handle_t *nh_create_handle(nua_t *nua,
 			       nua_hmagic_t *hmagic,
 			       tagi_t *tags)
@@ -148,6 +159,8 @@ nua_handle_t *nh_create_handle(nua_t *nua,
   return nh;
 }
 
+// nh_create_handle ]
+
 /**@var _NUA_HANDLE_DEBUG
  *
  * If this environment variable is set, nua stack logs a message whenever a
@@ -156,6 +169,8 @@ nua_handle_t *nh_create_handle(nua_t *nua,
  *
  * @sa nua_handle(), nua_handle_destroy()
  */
+// nh_destructor [
+
 extern char const _NUA_HANDLE_DEBUG[];
 
 /* nua handle destructor. It does nothing. */
@@ -164,6 +179,10 @@ static void nh_destructor(void *arg)
   nua_handle_t *nh = arg;
   SU_DEBUG_0(("nh_destructor(%p)\n", (void *)nh));
 }
+
+// nh_destructor ]
+
+// HANDLE REF COUNTING [
 
 #if HAVE_MEMLEAK_LOG
 
@@ -244,7 +263,12 @@ int nua_handle_unref(nua_handle_t *nh)
 
 #endif
 
+// HANDLE REF COUNTING ]
+
 /** Generate an instance identifier. */
+
+// nua_generate_instance_identifier [
+
 char const *nua_generate_instance_identifier(su_home_t *home)
 {
   char str[su_guid_strlen + 1];
@@ -261,6 +285,8 @@ char const *nua_generate_instance_identifier(su_home_t *home)
 
   return su_strdup(home, str);
 }
+
+// nua_generate_instance_identifier ]
 
 /** Check if event is a request that can be responded with nua_respond().
  *
@@ -285,6 +311,9 @@ char const *nua_generate_instance_identifier(su_home_t *home)
  *
  * @NEW_1_12_6.
  */
+
+// nua_event_is_incoming_request [
+
 int nua_event_is_incoming_request(nua_event_t event)
 {
   switch (event) {
@@ -306,10 +335,15 @@ int nua_event_is_incoming_request(nua_event_t event)
   }
 }
 
+// nua_event_is_incoming_request ]
+
 /** Get name for a NUA event.
  *
  * @sa #nua_event_e, #nua_event_t, nua_callstate_name(), nua_substate_name()
  */
+
+// nua_event_name [
+
 char const *nua_event_name(nua_event_t event)
 {
   switch (event) {
@@ -382,10 +416,15 @@ char const *nua_event_name(nua_event_t event)
   }
 }
 
+// nua_event_name ]
+
 /** Return name of call state.
  *
  * @sa enum #nua_callstate, nua_event_name(), nua_substate_name()
  */
+
+// nua_callstate_name [
+
 char const *nua_callstate_name(enum nua_callstate state)
 {
   switch (state) {
@@ -404,10 +443,15 @@ char const *nua_callstate_name(enum nua_callstate state)
   }
 }
 
+// nua_callstate_name ]
+
 /** Return name of subscription state. @NEW_1_12_5.
  *
  * @sa enum #nua_substate, nua_event_name(), nua_callstate_name()
  */
+
+// nua_substate_name [
+
 char const *nua_substate_name(enum nua_substate substate)
 {
   switch (substate) {
@@ -424,7 +468,12 @@ char const *nua_substate_name(enum nua_substate substate)
   }
 }
 
+// nua_substate_name ]
+
 /** Convert string to enum nua_substate. @NEW_1_12_5. */
+
+// nua_substate_make [
+
 enum nua_substate nua_substate_make(char const *sip_substate)
 {
   if (sip_substate == NULL)
@@ -436,4 +485,6 @@ enum nua_substate nua_substate_make(char const *sip_substate)
   else /* if (su_casematch(sip_substate, "active")) */
     return nua_substate_active;
 }
+
+// nua_substate_make ]
 

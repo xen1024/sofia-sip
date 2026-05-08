@@ -1146,7 +1146,7 @@ static int nua_registration_add_contact_and_route(nua_handle_t *nh,
 						  sip_t *sip,
 						  int add_contact,
 						  int add_service_route);
-
+// nua_stack_init_transport [
 int
 nua_stack_init_transport(nua_t *nua, tagi_t const *tags)
 {
@@ -1163,6 +1163,8 @@ nua_stack_init_transport(nua_t *nua, tagi_t const *tags)
           NUTAG_WSS_URL_REF(contact4),
           NUTAG_CERTIFICATE_DIR_REF(certificate_dir),
           TAG_END());
+
+  printf("nua_stack_init_transport %s\n", contact1);
 
   if (!contact1 && contact2)
     contact1 = contact2, contact2 = NULL;
@@ -1247,7 +1249,7 @@ nua_stack_init_transport(nua_t *nua, tagi_t const *tags)
 
   return 0;
 }
-
+// nua_stack_init_transport ]
 #if 0
   /* Store network detector param value */
   if (agent->sa_nw_updates == 0)

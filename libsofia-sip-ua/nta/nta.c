@@ -2129,7 +2129,7 @@ static tport_stack_class_t nta_agent_class[1] =
     agent_update_tport,
   }};
 
-
+// nta_agent_add_tport - !!! [
 /** Add a transport to the agent.
  *
  * Creates a new transport and binds it
@@ -2201,6 +2201,8 @@ int nta_agent_add_tport(nta_agent_t *self,
   int error;
   ta_list ta;
   char *tps[9] = {0};
+
+  printf("nta_agent_add_tport\n");
 
   if (self == NULL) {
     su_seterrno(EINVAL);
@@ -2285,6 +2287,8 @@ int nta_agent_add_tport(nta_agent_t *self,
     }
   }
 
+  // create tport_tbind [
+
   if (tport_tbind(self->sa_tports, tpn, tports, ta_tags(ta)) < 0) {
     error = su_errno();
     SU_DEBUG_1(("nta: bind(%s:%s;transport=%s%s%s%s%s): %s\n",
@@ -2303,6 +2307,8 @@ int nta_agent_add_tport(nta_agent_t *self,
 		tpn->tpn_canon != tpn->tpn_host ? tpn->tpn_host : "",
 		tpn->tpn_comp ? ";comp=" : "",
 		tpn->tpn_comp ? tpn->tpn_comp : ""));
+
+  // create tport_tbind ]
 
   /* XXX - when to use maddr? */
   if ((agent_init_via(self, tport_primaries(self->sa_tports), 0)) < 0) {
@@ -2331,6 +2337,8 @@ int nta_agent_add_tport(nta_agent_t *self,
   su_seterrno(error);
   return -1;
 }
+
+// nta_agent_add_tport - !!! ]
 
 static
 int agent_create_master_transport(nta_agent_t *self, tagi_t *tags)

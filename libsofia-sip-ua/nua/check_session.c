@@ -31,6 +31,8 @@
  * @copyright (C) 2008 Nokia Corporation.
  */
 
+// INCLUDES [
+
 #include "config.h"
 
 #undef NDEBUG
@@ -48,6 +50,10 @@
 #include <string.h>
 #include <assert.h>
 
+// INCLUDES ]
+
+// GLOBALS [
+
 /* define XXX as 1 in order to see all failing test cases */
 #ifndef XXX
 #define XXX (0)
@@ -60,6 +66,12 @@ static soa_session_t *soa = NULL;
 static struct dialog *dialog = NULL;
 
 #define CRLF "\r\n"
+
+// GLOBALS ]
+
+// SETUP AND TEARDOWN [
+
+// call_setup [
 
 static void call_setup(void)
 {
@@ -82,11 +94,19 @@ static void call_setup(void)
   s2_register_setup();
 }
 
+// call_setup ]
+
+// call_thread_setup [
+
 static void call_thread_setup(void)
 {
   s2_nua_thread = 1;
   call_setup();
 }
+
+// call_thread_setup ]
+
+// call_teardown [
 
 static void call_teardown(void)
 {
@@ -107,6 +127,10 @@ static void call_teardown(void)
   s2_nua_teardown();
 }
 
+// call_teardown ]
+
+// add_call_fixtures [
+
 static void
 add_call_fixtures(TCase *tc, int threading)
 {
@@ -115,6 +139,14 @@ add_call_fixtures(TCase *tc, int threading)
   else
     tcase_add_checked_fixture(tc, call_setup, call_teardown);
 }
+
+// add_call_fixtures ]
+
+// SETUP AND TEARDOWN ]
+
+// SDP HELPERS [
+
+// save_sdp_to_soa [
 
 static void save_sdp_to_soa(struct message *message)
 {
@@ -136,17 +168,29 @@ static void save_sdp_to_soa(struct message *message)
   fail_if(soa_set_remote_sdp(soa, NULL, body, (issize_t)bodylen) < 0);
 }
 
+// save_sdp_to_soa ]
+
+// process_offer [
+
 static void process_offer(struct message *message)
 {
   save_sdp_to_soa(message);
   fail_if(soa_generate_answer(soa, NULL) < 0);
 }
 
+// process_offer ]
+
+// process_answer [
+
 static void process_answer(struct message *message)
 {
   save_sdp_to_soa(message);
   fail_if(soa_process_answer(soa, NULL) < 0);
 }
+
+// process_answer ]
+
+// respond_with_sdp [
 
 static void
 respond_with_sdp(struct message *request,
@@ -170,6 +214,10 @@ respond_with_sdp(struct message *request,
   ta_end(ta);
 }
 
+// respond_with_sdp ]
+
+// request_with_sdp [
+
 static void
 request_with_sdp(struct dialog *dialog,
 		 sip_method_t method, char const *name,
@@ -192,6 +240,10 @@ request_with_sdp(struct dialog *dialog,
   ta_end(ta);
 }
 
+// request_with_sdp ]
+
+// invite_sent_by_nua [
+
 static struct message *
 invite_sent_by_nua(nua_handle_t *nh,
 		   tag_type_t tag, tag_value_t value, ...)
@@ -207,7 +259,15 @@ invite_sent_by_nua(nua_handle_t *nh,
   return s2_sip_wait_for_request(SIP_METHOD_INVITE);
 }
 
+// invite_sent_by_nua ]
+
+// SDP HELPERS ]
+
+// CALL HELPERS [
+
 static uint32_t s2_rseq;
+
+// respond_with_100rel [
 
 static struct message *
 respond_with_100rel(struct message *invite,
@@ -247,6 +307,10 @@ respond_with_100rel(struct message *invite,
   return s2_sip_wait_for_request(SIP_METHOD_PRACK);
 }
 
+// respond_with_100rel ]
+
+// invite_by_nua [
+
 static void
 invite_by_nua(nua_handle_t *nh,
 	      tag_type_t tag, tag_value_t value, ...)
@@ -273,6 +337,10 @@ invite_by_nua(nua_handle_t *nh,
   fail_unless(s2_check_callstate(nua_callstate_ready));
   fail_unless(s2_sip_check_request(SIP_METHOD_ACK));
 }
+
+// invite_by_nua ]
+
+// invite_to_nua [
 
 static nua_handle_t *
 invite_to_nua(tag_type_t tag, tag_value_t value, ...)
@@ -328,6 +396,10 @@ invite_to_nua(tag_type_t tag, tag_value_t value, ...)
   return nh;
 }
 
+// invite_to_nua ]
+
+// bye_by_nua [
+
 static void
 bye_by_nua(nua_handle_t *nh,
 	   tag_type_t tag, tag_value_t value, ...)
@@ -346,6 +418,10 @@ bye_by_nua(nua_handle_t *nh,
   fail_unless_event(nua_r_bye, 200);
   fail_unless(s2_check_callstate(nua_callstate_terminated));
 }
+
+// bye_by_nua ]
+
+// bye_by_nua_challenged [
 
 static void
 bye_by_nua_challenged(nua_handle_t *nh,
@@ -378,6 +454,9 @@ bye_by_nua_challenged(nua_handle_t *nh,
   fail_if(s2->events);
 }
 
+// bye_by_nua_challenged ]
+
+// cancel_by_nua [
 
 static void
 cancel_by_nua(nua_handle_t *nh,
@@ -404,6 +483,10 @@ cancel_by_nua(nua_handle_t *nh,
   fail_unless_event(nua_r_invite, 487);
 }
 
+// cancel_by_nua ]
+
+// bye_to_nua [
+
 static void
 bye_to_nua(nua_handle_t *nh,
 	   tag_type_t tag, tag_value_t value, ...)
@@ -419,11 +502,18 @@ bye_to_nua(nua_handle_t *nh,
   fail_unless(s2_sip_check_response(200, SIP_METHOD_BYE));
 }
 
+// bye_to_nua ]
+
+// CALL HELPERS ]
+
 /* ====================================================================== */
 /* 2 - Call cases */
 
 /* 2.1 - Basic call cases */
 
+// 2.1 BASIC CALL TESTS [
+
+// call_2_1_1 [
 START_TEST(call_2_1_1)
 {
   nua_handle_t *nh;
@@ -440,8 +530,10 @@ START_TEST(call_2_1_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_1_1 ]
 
 
+// call_2_1_2_1 [
 START_TEST(call_2_1_2_1)
 {
   nua_handle_t *nh;
@@ -458,7 +550,9 @@ START_TEST(call_2_1_2_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_1_2_1 ]
 
+// call_2_1_2_2 [
 START_TEST(call_2_1_2_2)
 {
   nua_handle_t *nh;
@@ -478,8 +572,10 @@ START_TEST(call_2_1_2_2)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_1_2_2 ]
 
 
+// call_2_1_3_1 [
 START_TEST(call_2_1_3_1)
 {
   nua_handle_t *nh;
@@ -494,8 +590,10 @@ START_TEST(call_2_1_3_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_1_3_1 ]
 
 
+// call_2_1_3_2 [
 START_TEST(call_2_1_3_2)
 {
   nua_handle_t *nh;
@@ -512,8 +610,10 @@ START_TEST(call_2_1_3_2)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_1_3_2 ]
 
 
+// call_2_1_4 [
 START_TEST(call_2_1_4)
 {
   nua_handle_t *nh;
@@ -528,8 +628,10 @@ START_TEST(call_2_1_4)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_1_4 ]
 
 
+// call_2_1_5 [
 START_TEST(call_2_1_5)
 {
   nua_handle_t *nh;
@@ -544,8 +646,10 @@ START_TEST(call_2_1_5)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_1_5 ]
 
 
+// call_2_1_6 [
 START_TEST(call_2_1_6)
 {
   nua_handle_t *nh;
@@ -614,8 +718,10 @@ START_TEST(call_2_1_6)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_1_6 ]
 
 
+// call_2_1_7 [
 START_TEST(call_2_1_7)
 {
   nua_handle_t *nh, *nh2;
@@ -647,8 +753,10 @@ START_TEST(call_2_1_7)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_1_7 ]
 
 
+// call_2_1_8 [
 START_TEST(call_2_1_8)
 {
   nua_handle_t *nh;
@@ -684,6 +792,7 @@ START_TEST(call_2_1_8)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_1_8 ]
 
 
 TCase *invite_tcase(int threading)
@@ -705,9 +814,14 @@ TCase *invite_tcase(int threading)
   return tc;
 }
 
+// 2.1 BASIC CALL TESTS ]
+
 /* ---------------------------------------------------------------------- */
 /* 2.2 - Call CANCEL cases */
 
+// 2.2 CANCEL TESTS [
+
+// cancel_2_2_1 [
 START_TEST(cancel_2_2_1)
 {
   nua_handle_t *nh;
@@ -742,8 +856,10 @@ START_TEST(cancel_2_2_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+// cancel_2_2_1 ]
 
 
+// cancel_2_2_2 [
 START_TEST(cancel_2_2_2)
 {
   nua_handle_t *nh;
@@ -769,8 +885,10 @@ START_TEST(cancel_2_2_2)
   nua_handle_destroy(nh);
 }
 END_TEST
+// cancel_2_2_2 ]
 
 
+// cancel_2_2_3 [
 START_TEST(cancel_2_2_3)
 {
   nua_handle_t *nh;
@@ -800,8 +918,10 @@ START_TEST(cancel_2_2_3)
   nua_handle_destroy(nh);
 }
 END_TEST
+// cancel_2_2_3 ]
 
 
+// cancel_2_2_4 [
 START_TEST(cancel_2_2_4)
 {
   nua_handle_t *nh;
@@ -845,8 +965,10 @@ START_TEST(cancel_2_2_4)
   nua_handle_destroy(nh);
 }
 END_TEST
+// cancel_2_2_4 ]
 
 
+// cancel_2_2_5 [
 START_TEST(cancel_2_2_5)
 {
   nua_handle_t *nh;
@@ -899,8 +1021,10 @@ START_TEST(cancel_2_2_5)
   nua_handle_destroy(nh);
 }
 END_TEST
+// cancel_2_2_5 ]
 
 
+// cancel_2_2_6 [
 START_TEST(cancel_2_2_6)
 {
   nua_handle_t *nh;
@@ -950,8 +1074,10 @@ START_TEST(cancel_2_2_6)
   nua_handle_destroy(nh);
 }
 END_TEST
+// cancel_2_2_6 ]
 
 
+// cancel_2_2_7 [
 START_TEST(cancel_2_2_7)
 {
   nua_handle_t *nh;
@@ -1005,8 +1131,10 @@ START_TEST(cancel_2_2_7)
   nua_handle_destroy(nh);
 }
 END_TEST
+// cancel_2_2_7 ]
 
 
+// cancel_2_2_8 [
 START_TEST(cancel_2_2_8)
 {
   nua_handle_t *nh;
@@ -1051,7 +1179,9 @@ START_TEST(cancel_2_2_8)
   nua_handle_destroy(nh);
 }
 END_TEST
+// cancel_2_2_8 ]
 
+// cancel_2_2_9 [
 START_TEST(cancel_2_2_9)
 {
   nua_handle_t *nh;
@@ -1093,7 +1223,9 @@ START_TEST(cancel_2_2_9)
   nua_handle_destroy(nh);
 }
 END_TEST
+// cancel_2_2_9 ]
 
+// cancel_2_2_10 [
 START_TEST(cancel_2_2_10)
 {
   nua_handle_t *nh;
@@ -1158,6 +1290,7 @@ START_TEST(cancel_2_2_10)
   s2->shutdown = 200;
 }
 END_TEST
+// cancel_2_2_10 ]
 
 
 
@@ -1180,9 +1313,14 @@ TCase *cancel_tcase(int threading)
   return tc;
 }
 
+// 2.2 CANCEL TESTS ]
 
 /* ---------------------------------------------------------------------- */
 /* 2.3 - Session timers */
+
+// 2.3 SESSION TIMER TESTS [
+
+// invite_timer_round [
 
 /* Wait for invite from NUA */
 static struct message *
@@ -1213,6 +1351,9 @@ invite_timer_round(nua_handle_t *nh,
   return ack;
 }
 
+// invite_timer_round ]
+
+// call_2_3_1 [
 START_TEST(call_2_3_1)
 {
   nua_handle_t *nh;
@@ -1247,7 +1388,9 @@ START_TEST(call_2_3_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_3_1 ]
 
+// call_2_3_2 [
 START_TEST(call_2_3_2)
 {
   nua_handle_t *nh;
@@ -1273,6 +1416,7 @@ START_TEST(call_2_3_2)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_3_2 ]
 
 
 
@@ -1287,9 +1431,14 @@ TCase *session_timer_tcase(int threading)
   return tc;
 }
 
+// 2.3 SESSION TIMER TESTS ]
+
+// 2.4 100REL TESTS [
+
 /* ====================================================================== */
 /* 2.4 - 100rel */
 
+// call_2_4_1 [
 START_TEST(call_2_4_1)
 {
   nua_handle_t *nh;
@@ -1353,7 +1502,9 @@ START_TEST(call_2_4_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_4_1 ]
 
+// call_2_4_2 [
 START_TEST(call_2_4_2)
 {
   nua_handle_t *nh;
@@ -1407,7 +1558,9 @@ START_TEST(call_2_4_2)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_4_2 ]
 
+// call_2_4_3 [
 START_TEST(call_2_4_3)
 {
   struct message *response;
@@ -1432,7 +1585,9 @@ START_TEST(call_2_4_3)
   fail_if(s2_sip_request_to(dialog, SIP_METHOD_ACK, NULL, TAG_END()));
 }
 END_TEST
+// call_2_4_3 ]
 
+// call_2_4_4 [
 START_TEST(call_2_4_4)
 {
   nua_handle_t *nh;
@@ -1495,7 +1650,9 @@ START_TEST(call_2_4_4)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_4_4 ]
 
+// call_2_4_5 [
 START_TEST(call_2_4_5)
 {
   nua_handle_t *nh;
@@ -1569,6 +1726,7 @@ START_TEST(call_2_4_5)
   }
 }
 END_TEST
+// call_2_4_5 ]
 
 TCase *invite_100rel_tcase(int threading)
 {
@@ -1584,9 +1742,14 @@ TCase *invite_100rel_tcase(int threading)
   return tc;
 }
 
+// 2.4 100REL TESTS ]
+
+// 2.5 PRECONDITION TESTS [
+
 /* ====================================================================== */
 /* 2.5 - Call with preconditions */
 
+// call_2_5_1 [
 START_TEST(call_2_5_1)
 {
   nua_handle_t *nh;
@@ -1653,7 +1816,9 @@ START_TEST(call_2_5_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_5_1 ]
 
+// call_2_5_2 [
 START_TEST(call_2_5_2)
 {
   nua_handle_t *nh;
@@ -1730,7 +1895,9 @@ START_TEST(call_2_5_2)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_5_2 ]
 
+// call_2_5_3 [
 START_TEST(call_2_5_3)
 {
   nua_handle_t *nh;
@@ -1804,6 +1971,7 @@ START_TEST(call_2_5_3)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_5_3 ]
 
 TCase *invite_precondition_tcase(int threading)
 {
@@ -1817,9 +1985,14 @@ TCase *invite_precondition_tcase(int threading)
   return tc;
 }
 
+// 2.5 PRECONDITION TESTS ]
+
+// 2.6 RE-INVITE TESTS [
+
 /* ====================================================================== */
 /* 2.6 - Re-INVITEs */
 
+// call_2_6_1 [
 START_TEST(call_2_6_1)
 {
   nua_handle_t *nh;
@@ -1858,7 +2031,9 @@ START_TEST(call_2_6_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_6_1 ]
 
+// call_2_6_2 [
 START_TEST(call_2_6_2)
 {
   nua_handle_t *nh;
@@ -1916,7 +2091,9 @@ START_TEST(call_2_6_2)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_6_2 ]
 
+// call_2_6_3 [
 START_TEST(call_2_6_3)
 {
   nua_handle_t *nh;
@@ -1981,7 +2158,9 @@ START_TEST(call_2_6_3)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_6_3 ]
 
+// call_2_6_4 [
 START_TEST(call_2_6_4)
 {
   nua_handle_t *nh;
@@ -2018,7 +2197,9 @@ START_TEST(call_2_6_4)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_6_4 ]
 
+// call_2_6_5 [
 START_TEST(call_2_6_5)
 {
   nua_handle_t *nh;
@@ -2082,6 +2263,7 @@ START_TEST(call_2_6_5)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_2_6_5 ]
 
 TCase *reinvite_tcase(int threading)
 {
@@ -2098,10 +2280,14 @@ TCase *reinvite_tcase(int threading)
   return tc;
 }
 
+// 2.6 RE-INVITE TESTS ]
+
+// 3 CALL ERROR TESTS [
 
 /* ====================================================================== */
 /* 3.1 - Call error cases */
 
+// call_3_1_1 [
 START_TEST(call_3_1_1)
 {
   nua_handle_t *nh;
@@ -2133,8 +2319,10 @@ START_TEST(call_3_1_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_3_1_1 ]
 
 
+// call_3_1_2 [
 START_TEST(call_3_1_2)
 {
   nua_handle_t *nh;
@@ -2172,7 +2360,9 @@ START_TEST(call_3_1_2)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_3_1_2 ]
 
+// call_3_2_1 [
 START_TEST(call_3_2_1)
 {
   nua_handle_t *nh;
@@ -2201,8 +2391,10 @@ START_TEST(call_3_2_1)
   bye_by_nua(nh, TAG_END());
 }
 END_TEST
+// call_3_2_1 ]
 
 
+// call_3_2_2 [
 START_TEST(call_3_2_2)
 {
   nua_handle_t *nh;
@@ -2249,8 +2441,10 @@ START_TEST(call_3_2_2)
   nua_handle_destroy(nh);
 }
 END_TEST
+// call_3_2_2 ]
 
 
+// call_3_2_3 [
 START_TEST(call_3_2_3)
 {
   nua_handle_t *nh;
@@ -2278,6 +2472,7 @@ START_TEST(call_3_2_3)
   bye_by_nua(nh, TAG_END());
 }
 END_TEST
+// call_3_2_3 ]
 
 
 TCase *invite_error_tcase(int threading)
@@ -2295,10 +2490,14 @@ TCase *invite_error_tcase(int threading)
   return tc;
 }
 
+// 3 CALL ERROR TESTS ]
 
 /* ====================================================================== */
 /* Weird call termination cases */
 
+// 4.1 TERMINATION TESTS [
+
+// bye_4_1_1 [
 START_TEST(bye_4_1_1)
 {
   nua_handle_t *nh;
@@ -2339,8 +2538,10 @@ START_TEST(bye_4_1_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+// bye_4_1_1 ]
 
 
+// bye_4_1_2 [
 START_TEST(bye_4_1_2)
 {
   nua_handle_t *nh;
@@ -2375,7 +2576,9 @@ START_TEST(bye_4_1_2)
   nua_handle_destroy(nh);
 }
 END_TEST
+// bye_4_1_2 ]
 
+// bye_4_1_3 [
 START_TEST(bye_4_1_3)
 {
   nua_handle_t *nh;
@@ -2415,8 +2618,10 @@ START_TEST(bye_4_1_3)
   nua_handle_destroy(nh);
 }
 END_TEST
+// bye_4_1_3 ]
 
 
+// bye_4_1_4 [
 START_TEST(bye_4_1_4)
 {
   nua_handle_t *nh;
@@ -2454,8 +2659,10 @@ START_TEST(bye_4_1_4)
   nua_handle_destroy(nh);
 }
 END_TEST
+// bye_4_1_4 ]
 
 
+// bye_4_1_5 [
 START_TEST(bye_4_1_5)
 {
   nua_handle_t *nh;
@@ -2491,8 +2698,10 @@ START_TEST(bye_4_1_5)
   fail_unless(s2_sip_check_response(200, SIP_METHOD_BYE));
 }
 END_TEST
+// bye_4_1_5 ]
 
 
+// bye_4_1_6 [
 START_TEST(bye_4_1_6)
 {
   nua_handle_t *nh;
@@ -2529,8 +2738,10 @@ START_TEST(bye_4_1_6)
   nua_handle_destroy(nh);
 }
 END_TEST
+// bye_4_1_6 ]
 
 
+// bye_4_1_7 [
 START_TEST(bye_4_1_7)
 {
   nua_handle_t *nh;
@@ -2567,7 +2778,9 @@ START_TEST(bye_4_1_7)
   nua_handle_destroy(nh);
 }
 END_TEST
+// bye_4_1_7 ]
 
+// bye_4_1_8 [
 START_TEST(bye_4_1_8)
 {
   nua_handle_t *nh;
@@ -2605,8 +2818,10 @@ START_TEST(bye_4_1_8)
   nua_handle_destroy(nh);
 }
 END_TEST
+// bye_4_1_8 ]
 
 
+// bye_4_1_9 [
 START_TEST(bye_4_1_9)
 {
   nua_handle_t *nh;
@@ -2649,8 +2864,10 @@ START_TEST(bye_4_1_9)
   }
 }
 END_TEST
+// bye_4_1_9 ]
 
 
+// bye_4_1_10 [
 START_TEST(bye_4_1_10)
 {
   nua_handle_t *nh;
@@ -2701,7 +2918,9 @@ START_TEST(bye_4_1_10)
   }
 }
 END_TEST
+// bye_4_1_10 ]
 
+// bye_4_1_11 [
 START_TEST(bye_4_1_11)
 {
   nua_handle_t *nh;
@@ -2738,7 +2957,13 @@ START_TEST(bye_4_1_11)
   nua_handle_destroy(nh);
 }
 END_TEST
+// bye_4_1_11 ]
 
+// 4.1 TERMINATION TESTS ]
+
+// 4.2 TIMER TERMINATION TESTS [
+
+// bye_4_2_1 [
 START_TEST(bye_4_2_1)
 {
   nua_handle_t *nh;
@@ -2782,7 +3007,9 @@ START_TEST(bye_4_2_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+// bye_4_2_1 ]
 
+// bye_4_2_2 [
 START_TEST(bye_4_2_2)
 {
   nua_handle_t *nh;
@@ -2828,6 +3055,11 @@ START_TEST(bye_4_2_2)
   nua_handle_destroy(nh);
 }
 END_TEST
+// bye_4_2_2 ]
+
+// 4.2 TIMER TERMINATION TESTS ]
+
+// termination_tcase [
 
 TCase *termination_tcase(int threading)
 {
@@ -2852,8 +3084,13 @@ TCase *termination_tcase(int threading)
   return tc;
 }
 
+// termination_tcase ]
+
 /* ====================================================================== */
 
+// 4.3 DESTROY TESTS [
+
+// destroy_4_3_1 [
 START_TEST(destroy_4_3_1)
 {
   nua_handle_t *nh;
@@ -2880,8 +3117,10 @@ START_TEST(destroy_4_3_1)
   s2_sip_free_message(cancel);
 }
 END_TEST
+// destroy_4_3_1 ]
 
 
+// destroy_4_3_2 [
 START_TEST(destroy_4_3_2)
 {
   nua_handle_t *nh;
@@ -2909,7 +3148,9 @@ START_TEST(destroy_4_3_2)
   s2_sip_free_message(cancel);
 }
 END_TEST
+// destroy_4_3_2 ]
 
+// destroy_4_3_3 [
 START_TEST(destroy_4_3_3)
 {
   nua_handle_t *nh;
@@ -2944,8 +3185,10 @@ START_TEST(destroy_4_3_3)
   s2_sip_free_message(invite);
 }
 END_TEST
+// destroy_4_3_3 ]
 
 
+// destroy_4_3_4 [
 START_TEST(destroy_4_3_4)
 {
   nua_handle_t *nh;
@@ -2983,8 +3226,10 @@ START_TEST(destroy_4_3_4)
   s2_sip_free_message(invite);
 }
 END_TEST
+// destroy_4_3_4 ]
 
 
+// destroy_4_3_5 [
 START_TEST(destroy_4_3_5)
 {
   nua_handle_t *nh;
@@ -3011,8 +3256,10 @@ START_TEST(destroy_4_3_5)
   s2_sip_free_message(cancel);
 }
 END_TEST
+// destroy_4_3_5 ]
 
 
+// destroy_4_3_6 [
 START_TEST(destroy_4_3_6)
 {
   nua_handle_t *nh;
@@ -3040,8 +3287,10 @@ START_TEST(destroy_4_3_6)
   s2_sip_free_message(cancel);
 }
 END_TEST
+// destroy_4_3_6 ]
 
 
+// destroy_4_3_7 [
 START_TEST(destroy_4_3_7)
 {
   nua_handle_t *nh;
@@ -3076,8 +3325,10 @@ START_TEST(destroy_4_3_7)
   s2_sip_free_message(invite);
 }
 END_TEST
+// destroy_4_3_7 ]
 
 
+// destroy_4_3_8 [
 START_TEST(destroy_4_3_8)
 {
   nua_handle_t *nh;
@@ -3108,8 +3359,10 @@ START_TEST(destroy_4_3_8)
   s2_sip_free_message(bye);
 }
 END_TEST
+// destroy_4_3_8 ]
 
 
+// destroy_4_3_9 [
 START_TEST(destroy_4_3_9)
 {
   nua_handle_t *nh;
@@ -3148,8 +3401,10 @@ START_TEST(destroy_4_3_9)
   s2_sip_free_message(bye);
 }
 END_TEST
+// destroy_4_3_9 ]
 
 
+// destroy_4_4_1 [
 START_TEST(destroy_4_4_1)
 {
   nua_handle_t *nh;
@@ -3183,8 +3438,10 @@ START_TEST(destroy_4_4_1)
   s2_sip_free_message(response);
 }
 END_TEST
+// destroy_4_4_1 ]
 
 
+// destroy_4_4_2 [
 START_TEST(destroy_4_4_2)
 {
   nua_handle_t *nh;
@@ -3224,8 +3481,10 @@ START_TEST(destroy_4_4_2)
   s2_sip_free_message(response);
 }
 END_TEST
+// destroy_4_4_2 ]
 
 
+// destroy_4_4_3_1 [
 START_TEST(destroy_4_4_3_1)
 {
   nua_handle_t *nh;
@@ -3278,8 +3537,10 @@ START_TEST(destroy_4_4_3_1)
   s2_sip_free_message(bye);
 }
 END_TEST
+// destroy_4_4_3_1 ]
 
 
+// destroy_4_4_3_2 [
 START_TEST(destroy_4_4_3_2)
 {
   nua_handle_t *nh;
@@ -3332,6 +3593,9 @@ START_TEST(destroy_4_4_3_2)
   s2_sip_free_message(response);
 }
 END_TEST
+// destroy_4_4_3_2 ]
+
+// destroy_tcase [
 
 static TCase *destroy_tcase(int threading)
 {
@@ -3362,10 +3626,17 @@ static TCase *destroy_tcase(int threading)
   return tc;
 }
 
+// destroy_tcase ]
+
+// 4.3 DESTROY TESTS ]
+
 /* ====================================================================== */
+
+// 5.1 OPTIONS TESTS [
 
 static void options_setup(void), options_teardown(void);
 
+// options_5_1_1 [
 START_TEST(options_5_1_1)
 {
   struct event *options;
@@ -3406,10 +3677,13 @@ START_TEST(options_5_1_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+// options_5_1_1 ]
 
 
 #if HAVE_LIBPTHREAD
 #include <pthread.h>
+
+// respond_to_options [
 
 void *respond_to_options(void *arg)
 {
@@ -3423,6 +3697,9 @@ void *respond_to_options(void *arg)
   return NULL;
 }
 
+// respond_to_options ]
+
+// options_5_1_2 [
 START_TEST(options_5_1_2)
 {
   struct event *options;
@@ -3454,11 +3731,14 @@ START_TEST(options_5_1_2)
   nua_handle_destroy(nh);
 }
 END_TEST
+// options_5_1_2 ]
 #else
+// options_5_1_2 [
 START_TEST(options_5_1_2)
 {
 }
 END_TEST
+// options_5_1_2 ]
 #endif
 
 TCase *options_tcase(int threading)
@@ -3473,11 +3753,17 @@ TCase *options_tcase(int threading)
   return tc;
 }
 
+// options_setup [
+
 static void options_setup(void)
 {
   s2_nua_thread = 1;
   call_setup();
 }
+
+// options_setup ]
+
+// options_teardown [
 
 static void options_teardown(void)
 {
@@ -3485,9 +3771,17 @@ static void options_teardown(void)
   call_teardown();
 }
 
+// options_teardown ]
+
+// 5.1 OPTIONS TESTS ]
+
 /* ====================================================================== */
+
+// 5.2 REFER TESTS [
+
 /* Test cases for REFER */
 
+// refer_5_2_1 [
 START_TEST(refer_5_2_1)
 {
   nua_handle_t *nh;
@@ -3517,8 +3811,10 @@ START_TEST(refer_5_2_1)
   s2_sip_respond_to(notify, dialog, SIP_200_OK, TAG_END());
 }
 END_TEST
+// refer_5_2_1 ]
 
 
+// refer_5_2_2 [
 START_TEST(refer_5_2_2)
 {
   nua_handle_t *nh, *nh2;
@@ -3609,6 +3905,7 @@ START_TEST(refer_5_2_2)
   nua_handle_destroy(nh2);
 }
 END_TEST
+// refer_5_2_2 ]
 
 TCase *refer_tcase(int threading)
 {
@@ -3622,10 +3919,15 @@ TCase *refer_tcase(int threading)
   return tc;
 }
 
+// 5.2 REFER TESTS ]
+
 /* ====================================================================== */
+
+// EMPTY TEMPLATE [
 
 /* Test case template */
 
+// empty [
 START_TEST(empty)
 {
   S2_CASE("0.0.0", "Empty test case",
@@ -3637,6 +3939,7 @@ START_TEST(empty)
   tport_set_params(s2sip->master, TPTAG_LOG(0), TAG_END());
 }
 END_TEST
+// empty ]
 
 TCase *empty_tcase(int threading)
 {
@@ -3649,7 +3952,13 @@ TCase *empty_tcase(int threading)
   return tc;
 }
 
+// EMPTY TEMPLATE ]
+
 /* ====================================================================== */
+
+// SUITE REGISTRATION [
+
+// check_session_cases [
 
 void check_session_cases(Suite *suite, int threading)
 {
@@ -3667,4 +3976,8 @@ void check_session_cases(Suite *suite, int threading)
 
   if (0)			/* Template */
     suite_add_tcase(suite, empty_tcase(threading));
+
+// check_session_cases ]
+
+// SUITE REGISTRATION ]
 }

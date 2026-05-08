@@ -68,6 +68,8 @@ su_port_t *su_default_port_create(void)
 #endif
 }
 
+// su_default_clone_start [
+
 int su_default_clone_start(su_root_t *parent,
 			   su_clone_r return_clone,
 			   su_root_magic_t *magic,
@@ -91,6 +93,8 @@ int su_default_clone_start(su_root_t *parent,
   return -1;
 #endif
 }
+
+// su_default_clone_start ]
 
 static su_port_create_f *preferred_su_port_create;
 static su_clone_start_f *preferred_su_clone_start;
@@ -236,6 +240,8 @@ static void su_root_deinit_nothing(su_root_t *root, su_root_magic_t *magic)
 {
 }
 
+// su_clone_start [
+
 /** Start a clone task.
  *
  * Allocate and initialize a sub-task. Depending on the su_root_threading()
@@ -299,6 +305,7 @@ int su_clone_start(su_root_t *parent,
     deinit = su_root_deinit_nothing;
 
 
+
   if (parent == NULL || parent->sur_threading) {
     if (preferred_su_clone_start == NULL)
       su_port_set_system_preferences(getenv("SU_PORT"));
@@ -314,6 +321,9 @@ int su_clone_start(su_root_t *parent,
   return svp->su_port_start_shared(parent, return_clone, magic, init, deinit);
 }
 
+// su_clone_start ]
+// su_clone_task [
+
 /** Get reference to a clone task.
  *
  * @param clone Clone pointer
@@ -324,6 +334,8 @@ _su_task_r su_clone_task(su_clone_r clone)
 {
   return su_msg_to(clone);
 }
+
+// su_clone_task ]
 
 /**Forget the clone.
  *

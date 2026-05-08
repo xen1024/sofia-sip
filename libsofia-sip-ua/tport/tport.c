@@ -35,6 +35,8 @@
  * @date Created: Thu Jul 20 12:54:32 2000 ppessi
  */
 
+// TPORT [
+
 #include "config.h"
 
 #include <sofia-sip/su_string.h>
@@ -585,6 +587,7 @@ void tport_destroy(tport_t *self)
   su_home_zap(mr->mr_home);
 }
 
+// TLS tport_alloc_primary [
 
 /** Allocate a primary transport */
 static
@@ -629,6 +632,11 @@ tport_primary_t *tport_alloc_primary(tport_master_t *mr,
   *next = pri;
   tp = pri->pri_primary;
 
+  pthread_t tid = pthread_self();
+  printf("Thread ID: %lu\n", (unsigned long)tid);
+
+  printf("tport_alloc_primary %p\n", tp);
+
   if (!tp)
     *return_culprit = "alloc";
   else if (tport_set_params(tp, TAG_NEXT(tags)) < 0)
@@ -651,6 +659,7 @@ tport_primary_t *tport_alloc_primary(tport_master_t *mr,
   return NULL;
 }
 
+// TLS tport_alloc_primary ]
 
 /** Destroy a primary transport and its secondary transports. @internal */
 static
@@ -682,6 +691,8 @@ void tport_zap_primary(tport_primary_t *pri)
   tport_zap_secondary((tport_t *)pri);
 }
 
+// TLS tport_listen [
+
 /**Create a primary transport object with socket.
  *
  * Creates a primary transport object with a server socket, and then
@@ -709,6 +720,8 @@ tport_primary_t *tport_listen(tport_master_t *mr,
   char const *culprit = "unknown";
 
   su_sockaddr_t *su = (void *)ai->ai_addr;
+
+  printf("tport_listen\n");
 
   /* Log an error, return error */
 #define TPORT_LISTEN_ERROR(errno, what)				     \
@@ -800,6 +813,7 @@ int tport_bind_socket(int socket,
   return 0;
 }
 
+// TLS tport_listen ]
 
 /** Indicate stack that a transport has been updated */
 void tport_has_been_updated(tport_t *self)
@@ -837,6 +851,8 @@ int tport_set_events(tport_t *self, int set, int clear)
 		      self->tp_socket,
 		      self->tp_events = events);
 }
+
+// TLS tport_alloc_secondary [
 
 /**Allocate a secondary transport. @internal
  *
@@ -907,6 +923,8 @@ tport_t *tport_alloc_secondary(tport_primary_t *pri,
   return self;
 }
 
+// TLS tport_alloc_secondary ]
+// TLS tport_connect [
 
 /** Create a connected transport object with socket.
  *
@@ -936,6 +954,8 @@ tport_t *tport_connect(tport_primary_t *pri,
     tport_set_secondary_timer(tp);
   return tp;
 }
+
+// TLS tport_connect ]
 
 /**Create a connected transport object with socket.
  *
@@ -1478,6 +1498,8 @@ int tport_bind_set(tport_master_t *mr,
 }
 #endif
 
+// tport_tbind [
+
 /** Bind transport objects.
  *
  * @param self        pointer to a transport object
@@ -1500,6 +1522,8 @@ int tport_tbind(tport_t *self,
   tp_name_t mytpn[1];
   tport_master_t *mr;
   char const *http_connect = NULL;
+
+  printf("tport_tbind\n");
 
   if (self == NULL || tport_is_secondary(self) ||
       tpn == NULL || transports == NULL) {
@@ -1529,16 +1553,27 @@ int tport_tbind(tport_t *self,
   if (public && public != tport_type_stun)
     server = 0;
 
+    // TLS BIND PORT [
+
+    pthread_t tid = pthread_self();
+    printf("Thread ID: %lu\n", (unsigned long)tid);
+
+    printf("tport_tbind server=%i %s\n", server, mytpn->tpn_port);
+
   if (server)
     retval = tport_bind_server(mr, mytpn, transports, (enum tport_via)public, ta_args(ta));
   else
     retval = tport_bind_client(mr, mytpn, transports, (enum tport_via)public, ta_args(ta));
+
+    // TLS BIND PORT ]
 
   ta_end(ta);
 
   return retval;
 }
 
+// tport_tbind ]
+// tport_bind_client - FINAL! [
 
 /** Bind primary transport objects used by a client-only application.
  * @internal
@@ -1603,6 +1638,9 @@ int tport_bind_client(tport_master_t *mr,
   return pri ? 0 : -1;
 }
 
+// tport_bind_client - FINAL! ]
+// tport_bind_server - FINAL! [
+
 /** Bind primary transport objects used by a server application. */
 int tport_bind_server(tport_master_t *mr,
                       tp_name_t const *tpn,
@@ -1617,6 +1655,8 @@ int tport_bind_server(tport_master_t *mr,
   su_addrinfo_t *ai, *res = NULL;
   unsigned port, port0, port1, old;
   unsigned short step = 0;
+
+  printf("tport_bind_server\n");
 
   bind6only_check(mr);
 
@@ -1694,6 +1734,8 @@ int tport_bind_server(tport_master_t *mr,
       tpname->tpn_canon = canon;
       tpname->tpn_host = host;
 
+      // tport_listen [
+
       SU_DEBUG_9(("%s(%p): calling tport_listen for %s\n",
 		  __func__, (void *)mr, ai->ai_canonname));
 
@@ -1709,6 +1751,8 @@ int tport_bind_server(tport_master_t *mr,
 	}
 	break;
       }
+
+      // tport_listen ]
 
       if (port0 == 0 && port == 0) {
 	port = port1 = ntohs(su->su_port);
@@ -1753,6 +1797,7 @@ int tport_bind_server(tport_master_t *mr,
   return 0;
 }
 
+// tport_bind_server - FINAL! ]
 
 /** Check if we can bind to IPv6 separately from IPv4 bind */
 static
@@ -4958,3 +5003,5 @@ void tport_sent_message(tport_t *self, msg_t *msg, int error)
   self->tp_stats.sent_errors += error;
 
 }
+
+// TPORT ]

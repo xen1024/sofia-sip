@@ -31,6 +31,8 @@
  * @copyright (C) 2008 Nokia Corporation.
  */
 
+// INCLUDES [
+
 #include "config.h"
 
 #undef NDEBUG
@@ -48,6 +50,10 @@
 #include <string.h>
 #include <assert.h>
 
+// INCLUDES ]
+
+// GLOBALS [
+
 /* define XXX as 1 in order to see all failing test cases */
 #ifndef XXX
 #define XXX (0)
@@ -60,6 +66,12 @@ static struct dialog *dialog = NULL;
 
 #define CRLF "\r\n"
 
+// GLOBALS ]
+
+// SETUP AND TEARDOWN [
+
+// s2_dialog_setup [
+
 void s2_dialog_setup(void)
 {
   nua = s2_nua_setup("simple",
@@ -71,6 +83,10 @@ void s2_dialog_setup(void)
 
   s2_register_setup();
 }
+
+// s2_dialog_setup ]
+
+// s2_dialog_teardown [
 
 void s2_dialog_teardown(void)
 {
@@ -85,11 +101,19 @@ void s2_dialog_teardown(void)
   s2_nua_teardown();
 }
 
+// s2_dialog_teardown ]
+
+// simple_thread_setup [
+
 static void simple_thread_setup(void)
 {
   s2_nua_thread = 1;
   s2_dialog_setup();
 }
+
+// simple_thread_setup ]
+
+// simple_threadless_setup [
 
 static void simple_threadless_setup(void)
 {
@@ -97,10 +121,20 @@ static void simple_threadless_setup(void)
   s2_dialog_setup();
 }
 
+// simple_threadless_setup ]
+
+// simple_teardown [
+
 static void simple_teardown(void)
 {
   s2_dialog_teardown();
 }
+
+// simple_teardown ]
+
+// SETUP AND TEARDOWN ]
+
+// PRESENCE DATA [
 
 static char const presence_open[] =
     "<?xml version='1.0' encoding='UTF-8'?>\n"
@@ -126,6 +160,12 @@ static char const *event_mime_type = "application/pidf+xml";
 static char const *event_state = presence_open;
 static char const *subscription_state = "active;expires=600";
 
+// PRESENCE DATA ]
+
+// SUBSCRIPTION HELPERS [
+
+// respond_to_subscribe [
+
 static struct event *
 respond_to_subscribe(struct message *subscribe,
 		     nua_event_t expect_event,
@@ -145,6 +185,10 @@ respond_to_subscribe(struct message *subscribe,
   fail_unless(s2_check_substate(event, expect_substate));
   return event;
 }
+
+// respond_to_subscribe ]
+
+// notify_to_nua [
 
 static struct event *
 notify_to_nua(enum nua_substate expect_substate,
@@ -171,7 +215,11 @@ notify_to_nua(enum nua_substate expect_substate,
   return event;
 }
 
+// notify_to_nua ]
+
 static int send_notify_before_response = 0;
+
+// subscription_by_nua [
 
 static struct event *
 subscription_by_nua(nua_handle_t *nh,
@@ -227,6 +275,10 @@ subscription_by_nua(nua_handle_t *nh,
   return notify;
 }
 
+// subscription_by_nua ]
+
+// unsubscribe_by_nua [
+
 static void
 unsubscribe_by_nua(nua_handle_t *nh, tag_type_t tag, tag_value_t value, ...)
 {
@@ -258,8 +310,14 @@ unsubscribe_by_nua(nua_handle_t *nh, tag_type_t tag, tag_value_t value, ...)
   s2_sip_free_message(response); s2_sip_free_message(subscribe);
 }
 
+// unsubscribe_by_nua ]
+
+// SUBSCRIPTION HELPERS ]
+
 /* ====================================================================== */
 /* 6 - Subscribe/notify */
+
+// subscribe_6_1_1 [
 
 START_TEST(subscribe_6_1_1)
 {
@@ -276,6 +334,10 @@ START_TEST(subscribe_6_1_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+
+// subscribe_6_1_1 ]
+
+// subscribe_6_1_2 [
 
 START_TEST(subscribe_6_1_2)
 {
@@ -325,6 +387,10 @@ START_TEST(subscribe_6_1_2)
 }
 END_TEST
 
+// subscribe_6_1_2 ]
+
+// subscribe_6_1_3 [
+
 START_TEST(subscribe_6_1_3)
 {
   nua_handle_t *nh;
@@ -354,6 +420,10 @@ START_TEST(subscribe_6_1_3)
   nua_handle_destroy(nh);
 }
 END_TEST
+
+// subscribe_6_1_3 ]
+
+// subscribe_6_1_4 [
 
 START_TEST(subscribe_6_1_4)
 {
@@ -397,6 +467,10 @@ START_TEST(subscribe_6_1_4)
 }
 END_TEST
 
+// subscribe_6_1_4 ]
+
+// subscribe_tcase [
+
 TCase *subscribe_tcase(int threading)
 {
   TCase *tc = tcase_create("6.1 - Basic SUBSCRIBE_");
@@ -414,6 +488,10 @@ TCase *subscribe_tcase(int threading)
   return tc;
 }
 
+// subscribe_tcase ]
+
+// fetch_6_2_1 [
+
 START_TEST(fetch_6_2_1)
 {
   nua_handle_t *nh;
@@ -430,6 +508,10 @@ START_TEST(fetch_6_2_1)
   nua_handle_destroy(nh);
 }
 END_TEST
+
+// fetch_6_2_1 ]
+
+// fetch_6_2_2 [
 
 START_TEST(fetch_6_2_2)
 {
@@ -449,6 +531,10 @@ START_TEST(fetch_6_2_2)
   nua_handle_destroy(nh);
 }
 END_TEST
+
+// fetch_6_2_2 ]
+
+// fetch_6_2_3 [
 
 START_TEST(fetch_6_2_3)
 {
@@ -480,6 +566,10 @@ START_TEST(fetch_6_2_3)
 }
 END_TEST
 
+// fetch_6_2_3 ]
+
+
+// fetch_tcase [
 
 TCase *fetch_tcase(int threading)
 {
@@ -496,6 +586,10 @@ TCase *fetch_tcase(int threading)
   }
   return tc;
 }
+
+// fetch_tcase ]
+
+// subscribe_to_nua [
 
 nua_handle_t *
 subscribe_to_nua(char const *event,
@@ -531,6 +625,10 @@ subscribe_to_nua(char const *event,
 
   return nh;
 }
+
+// subscribe_to_nua ]
+
+// notify_6_3_1 [
 
 START_TEST(notify_6_3_1)
 {
@@ -606,6 +704,10 @@ START_TEST(notify_6_3_1)
 }
 END_TEST
 
+// notify_6_3_1 ]
+
+// notify_6_3_2 [
+
 START_TEST(notify_6_3_2)
 {
   nua_handle_t *nh;
@@ -646,6 +748,10 @@ START_TEST(notify_6_3_2)
 }
 END_TEST
 
+// notify_6_3_2 ]
+
+// s2_event_substate [
+
 static int
 s2_event_substate(struct event *event)
 {
@@ -656,6 +762,10 @@ s2_event_substate(struct event *event)
   }
   return -1;
 }
+
+// s2_event_substate ]
+
+// notify_6_3_3 [
 
 START_TEST(notify_6_3_3)
 {
@@ -701,6 +811,10 @@ START_TEST(notify_6_3_3)
   nua_handle_destroy(nh);
 }
 END_TEST
+
+// notify_6_3_3 ]
+
+// notify_6_3_4 [
 
 START_TEST(notify_6_3_4)
 {
@@ -753,6 +867,10 @@ START_TEST(notify_6_3_4)
   nua_handle_destroy(nh);
 }
 END_TEST
+
+// notify_6_3_4 ]
+
+// notify_6_3_5 [
 
 START_TEST(notify_6_3_5)
 {
@@ -811,6 +929,10 @@ START_TEST(notify_6_3_5)
 }
 END_TEST
 
+// notify_6_3_5 ]
+
+// notifier_tcase [
+
 TCase *notifier_tcase(int threading)
 {
   TCase *tc = tcase_create("6.3 - Basic event server with NOTIFY ");
@@ -829,9 +951,15 @@ TCase *notifier_tcase(int threading)
   return tc;
 }
 
+// notifier_tcase ]
+
 /* ====================================================================== */
 
 /* Test case template */
+
+// EMPTY TEMPLATE [
+
+// empty [
 
 START_TEST(empty)
 {
@@ -846,6 +974,10 @@ START_TEST(empty)
 
 END_TEST
 
+// empty ]
+
+// empty_tcase [
+
 static TCase *empty_tcase(int threading)
 {
   TCase *tc = tcase_create("0 - Empty");
@@ -859,7 +991,15 @@ static TCase *empty_tcase(int threading)
   return tc;
 }
 
+// empty_tcase ]
+
+// EMPTY TEMPLATE ]
+
 /* ====================================================================== */
+
+// SUITE REGISTRATION [
+
+// check_simple_cases [
 
 void check_simple_cases(Suite *suite, int threading)
 {
@@ -870,4 +1010,8 @@ void check_simple_cases(Suite *suite, int threading)
   if (0)			/* Template */
     suite_add_tcase(suite, empty_tcase(threading));
 }
+
+// check_simple_cases ]
+
+// SUITE REGISTRATION ]
 
